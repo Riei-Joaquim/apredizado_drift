@@ -1,0 +1,23 @@
+# Ambiente (recriado com `uv sync --locked`)
+.venv/
+
+# Dados: downloads originais e derivados (veja a Fase 1 do PLANO_REPLICACAO.md)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editores e sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

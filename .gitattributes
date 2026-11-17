@@ -1,0 +1,4 @@
+# Normaliza finais de linha (o projeto roda em Windows e Linux)
+* text=auto
+*.pdf binary
+*.parquet binary
