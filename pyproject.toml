@@ -17,6 +17,23 @@ dependencies = [
     "statsmodels>=0.15.0",
 ]
 
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14"]
+build-backend = "uv_build"
+
 [tool.uv]
-# Ainda não há pacote instalável (src/a_adc será criado nas próximas fases).
-package = false
+# src/a_adc é instalado em modo editável no .venv (uv sync).
+package = true
+
+[tool.uv.build-backend]
+module-name = "a_adc"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# A JVM usa access violations tratadas internamente; o faulthandler do pytest só as imprime como ruído.
+addopts = "-p no:faulthandler"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

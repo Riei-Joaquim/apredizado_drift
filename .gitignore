@@ -21,3 +21,12 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Resultados brutos por run (regeneráveis); os consolidados results/*.parquet são versionados
+results/runs/
+results/*.log
+
+moa-release-2021.07.0/
+
+# Distribuição do MOA 2021.07 baixada manualmente (E7c); não versionar
+moa-release-2021.07.0/

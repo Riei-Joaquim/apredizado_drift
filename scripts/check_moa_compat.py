@@ -55,12 +55,10 @@ HELP_CLASSES = [
 
 
 def moa_version() -> str:
-    import zipfile
-    from capymoa.env import capymoa_moa_jar
+    """Versão do MOA que fornece os learners (respeita A_ADC_MOA_JAR, veja a_adc.moa_runtime)."""
+    from a_adc.moa_runtime import moa_version as _v
 
-    with zipfile.ZipFile(capymoa_moa_jar()) as z:
-        props = z.read("META-INF/maven/nz.ac.waikato.cms.moa/moa/pom.properties").decode()
-    return next(l.split("=", 1)[1] for l in props.splitlines() if l.startswith("version="))
+    return _v()
 
 
 def build(cli: str, schema, seed: int):
@@ -100,6 +98,7 @@ def main() -> int:
     ap.add_argument("--help-options", action="store_true", help="imprime as opções de cada classe")
     args = ap.parse_args()
 
+    import a_adc  # noqa: F401  (aplica A_ADC_MOA_JAR antes de iniciar a JVM)
     import capymoa
     from capymoa.stream.generator import SEA
 

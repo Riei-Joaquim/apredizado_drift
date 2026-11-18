@@ -1,0 +1,137 @@
+"""Fase 1: confere os datasets brutos (data/raw) contra a Tabela 3 do artigo.
+
+Como montar cada stream foi deduzido nesta verificação (o artigo não descreve):
+- aNomalies: 15 arquivos oficiais (index.html do dataset). Uma instância = um
+  timestamp único (os 10 registradores são lidos em instantes diferentes).
+  Cada "artefato" = normal.csv seguido do arquivo de anomalia, o que reproduz
+  o intervalo 134 225-189 048 e a prevalência 0,5 %-28 % da Tabela 3.
+  O normal_short.csv não faz parte dos 15 e é ignorado.
+- WDT: phy_norm + phy_att_1..3 = 9 206 linhas e 15,85 % de anomalias. O phy_att_4
+  (2022, UTF-8 e vírgula) é de uma versão posterior do dataset e fica de fora.
+- HAI 20.07: train1, test1, train2 e test2 em ordem temporal = 995 400 linhas
+  (o artigo diz 999 000) e 1,84 % de ataques (o artigo diz 1,83 %).
+
+Uso:  uv run python scripts/check_raw_data.py [--write-checksums]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+CHECKSUMS = ROOT / "data" / "raw_checksums.sha256"
+
+ANOMALIES_FILES = [  # os 15 do index.html oficial
+    "normal", "plastic_bag", "blocked_1", "blocked_2", "poly_2", "poly_7", "wet_sensor",
+    "second_blocked", "high_blocked", "DoS_attack", "spoofing", "bad_conection",
+    "hits_1", "hits_2", "hits_3",
+]
+WDT_FILES = ["phy_norm", "phy_att_1", "phy_att_2", "phy_att_3"]
+HAI_FILES = ["train1", "test1", "train2", "test2"]  # ordem temporal
+
+failures: list[str] = []
+used_files: list[Path] = []
+
+
+def check(cond: bool, msg: str) -> None:
+    print(f"   [{'OK' if cond else 'FAIL'}] {msg}")
+    if not cond:
+        failures.append(msg)
+
+
+def read_wdt(path: Path) -> pd.DataFrame:
+    with open(path, "rb") as fh:
+        utf16 = fh.read(2) == b"\xff\xfe"
+    df = pd.read_csv(path, sep="\t" if utf16 else ",", encoding="utf-16" if utf16 else "utf-8-sig")
+    df.columns = [c.strip() for c in df.columns]
+    return df.rename(columns={"Lable_n": "Label_n"})  # erro de digitação no phy_att_2
+
+
+def anomalies() -> None:
+    print("== aNomalies (Tabela 3: 15 artefatos, 134 225-189 048 instâncias, 0,5 %-28 % de anomalias)")
+    logs = next(RAW.glob("anomalies/*/dataset/logs"))
+    ts = {}
+    for name in ANOMALIES_FILES:
+        p = logs / f"{name}.csv"
+        used_files.append(p)
+        ts[name] = pd.read_csv(p, usecols=[0]).iloc[:, 0].str.strip().nunique()
+    n0 = ts["normal"]
+    sizes = {k: n0 + v for k, v in ts.items() if k != "normal"}
+    prev = {k: 100 * ts[k] / sizes[k] for k in sizes}
+    print(f"   normal = {n0} instâncias; normal + anomalia: {min(sizes.values())}-{max(sizes.values())}; "
+          f"prevalência {min(prev.values()):.2f}%-{max(prev.values()):.2f}%")
+    check(abs(n0 - 134_225) <= 1, f"menor artefato (normal) = {n0} ~ 134 225 (diferença de 1)")
+    check(max(sizes.values()) == 189_048, f"maior artefato (normal + spoofing) = {max(sizes.values())} = 189 048")
+    check(round(min(prev.values()), 1) == 0.5, f"menor prevalência = {min(prev.values()):.2f}% ~ 0,5 %")
+    check(28 <= max(p for k, p in prev.items() if k != "spoofing") < 29,
+          f"maior prevalência (plastic_bag) = {prev['plastic_bag']:.2f}% ~ 28 %")
+
+
+def wdt() -> None:
+    print("== WDT (Tabela 3: 9 206 instâncias, 40 atributos, 15,85 % de anomalias)")
+    frames = []
+    for name in WDT_FILES:
+        p = RAW / "wdt" / "Physical dataset" / f"{name}.csv"
+        used_files.append(p)
+        frames.append(read_wdt(p))
+    df = pd.concat(frames, ignore_index=True)
+    feats = [c for c in df.columns if c not in ("Time", "Label", "Label_n")]
+    prev = 100 * df["Label_n"].astype(int).mean()
+    check(len(df) == 9206, f"linhas = {len(df)}")
+    check(len(feats) == 40, f"atributos = {len(feats)}")
+    check(round(prev, 2) == 15.85, f"anomalias = {prev:.2f}%")
+
+
+def hai() -> None:
+    print("== HAI 20.07 (Tabela 3: 999 000 instâncias, 59 atributos, 1,83 % de ataques)")
+    frames = []
+    for name in HAI_FILES:
+        p = RAW / "hai" / "hai-20.07" / f"{name}.csv"
+        used_files.append(p)
+        frames.append(pd.read_csv(p, sep=";"))
+    df = pd.concat(frames, ignore_index=True)
+    t = pd.to_datetime(df["time"])
+    feats = [c for c in df.columns if c != "time" and not c.startswith("attack")]
+    prev = 100 * df["attack"].mean()
+    check(t.is_monotonic_increasing and not t.duplicated().any(), "ordem temporal estrita train1 < test1 < train2 < test2")
+    check(len(feats) == 59, f"atributos = {len(feats)}")
+    check(len(df) == 995_400, f"linhas = {len(df)} (artigo: 999 000; diferença de 3 600 = 1 h a 1 Hz)")
+    check(abs(prev - 1.83) < 0.01, f"ataques = {prev:.3f}%")
+
+
+def sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--write-checksums", action="store_true", help=f"grava {CHECKSUMS.relative_to(ROOT)}")
+    args = ap.parse_args()
+
+    anomalies()
+    wdt()
+    hai()
+
+    lines = [f"{sha256(p)}  {p.relative_to(ROOT).as_posix()}" for p in used_files]
+    if args.write_checksums:
+        CHECKSUMS.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"\n{len(lines)} checksums gravados em {CHECKSUMS.relative_to(ROOT)}")
+    elif CHECKSUMS.exists():
+        expected = set(CHECKSUMS.read_text(encoding="utf-8").splitlines())
+        check(set(lines) == expected, f"SHA-256 dos {len(lines)} arquivos brutos conferem com {CHECKSUMS.name}")
+
+    print(f"\n{'TUDO OK' if not failures else f'{len(failures)} FALHA(S)'}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

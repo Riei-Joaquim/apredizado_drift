@@ -1,0 +1,68 @@
+# Fase 5: grade dos experimentos prequenciais (E1, E1b, E2, E3, E6, E7a).
+# E0 (KPSS), E4 (baseline em batch) e E5 (stream_to_offline) têm scripts próprios.
+# Execução: uv run python scripts/run_experiments.py --config configs/experiments.yaml
+
+seeds: [1, 2, 3, 4, 5]          # seed 1 = defaults do MOA = configuração do artigo (Fase 3)
+# Learners que a seed não altera (provado em tests/test_learners.py): rodam só com a seed 1.
+deterministic: [RS_HAT_ADWIN, DDM_NB_HDDM_A]
+workers: 4                      # 4 núcleos físicos; cada worker tem sua JVM
+jvm_args: "-Xmx2500m -Xss10M"   # 4 × 2,5 GB cabem nos 16 GB da máquina
+
+# Versões alternativas do MOA (E7c), relativas à raiz do projeto. Veja a_adc.moa_runtime.
+moa_jars:
+  "2021.07": moa-release-2021.07.0/lib/moa.jar
+
+learner_groups:
+  table2: [RS_TAC_ARF_ADWIN, RS_ARF_HDDM_A, RS_HAT_ADWIN, RS_HAT_P, FIHTE_ARF_HDDM_A, DDM_NB_HDDM_A]
+  e2: [RS_ARF_HDDM_A, FIHTE_ARF_HDDM_A, RS_TAC_ARF_ADWIN, DDM_NB_HDDM_A]
+
+experiments:
+  E1:
+    description: "aNomalies: 15 artefatos × 6 learners (Tabelas 4 e 5, Figs. 11 e 12)"
+    datasets: ["anomalies_*"]
+    learners: table2
+  E1b:
+    description: "E1 sem os setpoints s5..s10, que vazam o rótulo em 9 artefatos (R4)"
+    datasets: ["anomalies_*@nosetpoints"]
+    learners: table2
+    seeds: [1]
+  E2:
+    description: "WDT e HAI × 4 learners, mFeaturesMode = 60 (Tabelas 7, 8 e 10, Fig. 13)"
+    datasets: [wdt, hai]
+    learners: e2
+  E3:
+    description: "Tuning do RS_ARF_HDDM_A no HAI (MCCw 0,981 -> 0,987)"
+    datasets: [hai]
+    grid: {m: [10, 20, 30, 40, 50, 60], s: [10, 50, 100]}
+    flags: [[u], [q], [u, q]]   # com m = 60 e s = 100: -u (sem drift), -q (sem background)
+    seeds: [1]
+  E6:
+    description: "SAMkNN no WDT e no HAI (§5.1: MCC 0,959 e 0,989)"
+    datasets: [wdt, hai]
+    learners: [SAMkNN]
+    seeds: [1]
+  E7a:
+    description: "Sensibilidade (R1): atributos binários nominais vs. numéricos 0/1"
+    datasets: [wdt, wdt@numeric,
+               anomalies_hits_1@numeric, anomalies_plastic_bag@numeric, anomalies_second_blocked@numeric]
+    learners: table2
+    seeds: [1]
+  E7c:
+    description: "Sensibilidade (R2): MOA 2021.07 (versão do artigo) vs. 2024.07 do CapyMOA"
+    moa: "2021.07"
+    datasets: [wdt, anomalies_hits_1, anomalies_plastic_bag, anomalies_second_blocked]
+    learners: table2
+    seeds: [1]
+  E7c_hai:
+    description: "R2 no tuning do E3: RS_ARF_HDDM_A com -m 60 e -m 10 no HAI, MOA 2021.07"
+    moa: "2021.07"
+    datasets: [hai]
+    grid: {m: [10, 60], s: [100]}
+    seeds: [1]
+  E7d:
+    description: "RS_HAT_P no aNomalies (0,9974 vs. 0,2445): binários numéricos e/ou entrada sem z-score"
+    datasets: ["anomalies_*@numeric", "anomalies_*@noscale", "anomalies_*@numeric+noscale"]
+    learners: [RS_HAT_P, RS_HAT_ADWIN, DDM_NB_HDDM_A]
+    seeds: [1]
+# E7b (spoofing rotulado só onde difere do normal) não roda: o s4u difere em 100 % dos
+# timestamps, então os dois rótulos são idênticos (Fase 5).

@@ -1,0 +1,23 @@
+ce1090b4145967641524d26cf1454e108699b21c433993aaedd4c4c1745f9f63  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/normal.csv
+d18a6229d35f1d7b4104a9396a2d6e992f6f9553ed4213a1e324efd3995cb9eb  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/plastic_bag.csv
+8a5c6578ad2114387192d270c8f2dc446abc13dd1be125608c2ae89e37489259  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/blocked_1.csv
+6963329e27140a427a118067687086662dd286809dfca0ee6e97c48afbc11d09  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/blocked_2.csv
+6eac1d5e185c6aa0f17d736dc2dd740038e34844efc7ddcf133239292504e421  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/poly_2.csv
+578463092c5e964eb074d61127935edf62e51919809a91df17b94ba2227c1a65  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/poly_7.csv
+7055fd5d0007d0193bbc7e811f77ee80b89948c6e31ec3b709e2af3e860ba418  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/wet_sensor.csv
+ce53e5e8b92947aabf02ede556d0d8ae216147275aacdfef4c226dcf282902ad  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/second_blocked.csv
+b77cce7e4e186dadafa6fbcb8cae955775fddb67f0b04c24ef8aad591e8dcd9c  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/high_blocked.csv
+15df023cbc835cd962774017b1011e7d167653418dcd1be4149558d688d60bd5  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/DoS_attack.csv
+832f26ec04b9c8898fe70f44ba3e8aee0bc31888f039a33a69021019c0f1b5fb  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/spoofing.csv
+4893d59d331dfd3e0ea0d06bb25af97d6a42f81dac4822b7922e28eccfa4eab5  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/bad_conection.csv
+223ab0287a06cc2b70d4d9db099ed445af57116646ab988d0b739a8f508f5305  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/hits_1.csv
+00b42d16d027b8bab852648a7747e489e907f4ff05cd03d6507630b735b2d5b1  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/hits_2.csv
+e657353b73b770d5b4045654b7f141ef7c4d3c0580edb8b85fdb8d9b63f2f002  data/raw/anomalies/1-s2.0-S2352340917303402-mmc2/dataset/logs/hits_3.csv
+7bf27272c1a62ff7a9928b3f45f256c1de810226bfdac78e7d74277ec3e2ce81  data/raw/wdt/Physical dataset/phy_norm.csv
+a7ccb675d5edda1957f404a55f6fb350dceb66995ace1ea102dba7be185444a4  data/raw/wdt/Physical dataset/phy_att_1.csv
+554ba8d433f61f789191402c0d21485e4dff2ea087165d715045acc32770c96a  data/raw/wdt/Physical dataset/phy_att_2.csv
+6d174352334a5125ff451af4764cc65b08e289ad71776b6217449bd6701d35f0  data/raw/wdt/Physical dataset/phy_att_3.csv
+f5ee576aabaa1f146e671a4228129e26ea921addd577a179c7e0299aefbc7c22  data/raw/hai/hai-20.07/train1.csv
+32eea046dd7c72027c636948884afc084e82e246b950009208a7ea21971997f4  data/raw/hai/hai-20.07/test1.csv
+ec92d783e1f5bafa84cd0940c8acb6c5402b9bee6de7fe7539a8e4d06977a442  data/raw/hai/hai-20.07/train2.csv
+0b21b05b0ebce16ee560c7d35aaf5ecba494d0801ebcbe93f0648e622bdc8a09  data/raw/hai/hai-20.07/test2.csv

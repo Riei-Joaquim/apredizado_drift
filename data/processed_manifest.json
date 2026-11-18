@@ -1,0 +1,792 @@
+{
+  "anomalies_normal": {
+    "instances": 134224,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 0,
+    "prevalence_pct": 0.0,
+    "missing_before_imputation": 11,
+    "missing_after_imputation": 0,
+    "arff_sha256": "da200d62b3b46c20aa9d918f323282a28160014bb8441a122033808aa41eaf17"
+  },
+  "anomalies_plastic_bag": {
+    "instances": 187367,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 53143,
+    "prevalence_pct": 28.3631,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "4443a41475ec13c499f71e821f3066c5c0d07dfaf638e7de2c55015ca960d163"
+  },
+  "anomalies_blocked_1": {
+    "instances": 135168,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 944,
+    "prevalence_pct": 0.6984,
+    "missing_before_imputation": 26,
+    "missing_after_imputation": 0,
+    "arff_sha256": "86d27344e1e2c98b97b103c6cbc236764904ccb40d45658fb1cb9bf272816232"
+  },
+  "anomalies_blocked_2": {
+    "instances": 134838,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 614,
+    "prevalence_pct": 0.4554,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "7caeeed1410db83d44134b1f2bf9e0f20d9355864c4f5088c46deb6800ccd871"
+  },
+  "anomalies_poly_2": {
+    "instances": 137512,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 3288,
+    "prevalence_pct": 2.3911,
+    "missing_before_imputation": 32,
+    "missing_after_imputation": 0,
+    "arff_sha256": "7029d87f51ad28b944c44faf0de26338921950c0ac40b9fa3f2bf3037ffc3720"
+  },
+  "anomalies_poly_7": {
+    "instances": 137067,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 2843,
+    "prevalence_pct": 2.0742,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "06576853176dd1ac2a9a06a04884a48bf8493f3fcc2b0993ffc0a434034204ca"
+  },
+  "anomalies_wet_sensor": {
+    "instances": 134895,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 671,
+    "prevalence_pct": 0.4974,
+    "missing_before_imputation": 23,
+    "missing_after_imputation": 0,
+    "arff_sha256": "6af3c6067b79ec72275f5b3b04de9f5f1f9d27d80c71af572dd6df4414b3a638"
+  },
+  "anomalies_second_blocked": {
+    "instances": 155724,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 21500,
+    "prevalence_pct": 13.8065,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "e0f37f8049589018283028c69d9a99f62be3a1b17a2f4c8774b647543514f43c"
+  },
+  "anomalies_high_blocked": {
+    "instances": 141552,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 7328,
+    "prevalence_pct": 5.1769,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "1523aed480f72bbfe078fd2972dffc3964c5c822efd233a1e9da0538927913a9"
+  },
+  "anomalies_DoS_attack": {
+    "instances": 135488,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1264,
+    "prevalence_pct": 0.9329,
+    "missing_before_imputation": 20,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f5512bf769382a3a2f3dd48bb533131577040190a29dfe3a10dadcfb9542947b"
+  },
+  "anomalies_spoofing": {
+    "instances": 189048,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 54824,
+    "prevalence_pct": 29.0,
+    "missing_before_imputation": 22,
+    "missing_after_imputation": 0,
+    "arff_sha256": "519d111e1b3cf2079194a09b3388c06feeccd7c9b65e06359e21dd954d1095b3"
+  },
+  "anomalies_bad_conection": {
+    "instances": 165564,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 31340,
+    "prevalence_pct": 18.9292,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "719816da7158faf5df32cf2ddd3c4fdffa79e4f897499e18b0168526b6bd93f5"
+  },
+  "anomalies_hits_1": {
+    "instances": 135633,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1409,
+    "prevalence_pct": 1.0388,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "2817baf66d5f7b7cfbc8f398c59798e18aff39f53fa7173a155bf56bf5748c10"
+  },
+  "anomalies_hits_2": {
+    "instances": 135379,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1155,
+    "prevalence_pct": 0.8532,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8dc7c65efea426af16d306b056b58dbb912af8366f870d021c0d2c4e26dff87d"
+  },
+  "anomalies_hits_3": {
+    "instances": 135426,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1202,
+    "prevalence_pct": 0.8876,
+    "missing_before_imputation": 25,
+    "missing_after_imputation": 0,
+    "arff_sha256": "01612723f48820c03d31d5815556df2e0414a2d4fef8b187b9f93a66093f89df"
+  },
+  "wdt": {
+    "instances": 9206,
+    "attributes": 40,
+    "nominal_attributes": 28,
+    "anomalies": 1459,
+    "prevalence_pct": 15.8484,
+    "missing_before_imputation": 0,
+    "missing_after_imputation": 0,
+    "arff_sha256": "18a702f11b0b53c52fe8f21163d28cf887f61d9fa20b21c264fffd25d9be6bca"
+  },
+  "hai": {
+    "instances": 995400,
+    "attributes": 59,
+    "nominal_attributes": 0,
+    "anomalies": 18303,
+    "prevalence_pct": 1.8388,
+    "missing_before_imputation": 0,
+    "missing_after_imputation": 0,
+    "arff_sha256": "0bc39be937fe6602ba763f4ab8f1bc3fe8e2f0c9d0060867b7fa03369929fce3"
+  },
+  "anomalies_normal@nosetpoints": {
+    "instances": 134224,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 0,
+    "prevalence_pct": 0.0,
+    "missing_before_imputation": 1,
+    "missing_after_imputation": 0,
+    "arff_sha256": "1f3bf8ff69f55c1d2c59eb59304792975f45c23e1f88b5e67276c25fcc2ddd16"
+  },
+  "anomalies_plastic_bag@nosetpoints": {
+    "instances": 187367,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 53143,
+    "prevalence_pct": 28.3631,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "6d66051aa13d73392ab2b9fe9b8e241dc0d5fc8789bea7e2b4a4fe371e1c4e6e"
+  },
+  "anomalies_blocked_1@nosetpoints": {
+    "instances": 135168,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 944,
+    "prevalence_pct": 0.6984,
+    "missing_before_imputation": 4,
+    "missing_after_imputation": 0,
+    "arff_sha256": "4426f9361e94ffa9f3ec834da6dc448543f2bdc87bdf5c8c60761d8783ac3fad"
+  },
+  "anomalies_blocked_2@nosetpoints": {
+    "instances": 134838,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 614,
+    "prevalence_pct": 0.4554,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "2b5e5177e65eb7407c1cafc94358396401c2eca298fab21b0230c902fc3d3f14"
+  },
+  "anomalies_poly_2@nosetpoints": {
+    "instances": 137512,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 3288,
+    "prevalence_pct": 2.3911,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "9fa040dfca9896440f40c5e924f723cedd5f0967e0ab9ff4730a84401714c76a"
+  },
+  "anomalies_poly_7@nosetpoints": {
+    "instances": 137067,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 2843,
+    "prevalence_pct": 2.0742,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "a2f8bfeecfe4456c570ef0ed8430158782b2ff098b95be358a14d10daf77289f"
+  },
+  "anomalies_wet_sensor@nosetpoints": {
+    "instances": 134895,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 671,
+    "prevalence_pct": 0.4974,
+    "missing_before_imputation": 2,
+    "missing_after_imputation": 0,
+    "arff_sha256": "840d1b9fa0d0bc72a68a878fbd29cfe9de37a66b25d0f3db75c13e843daed364"
+  },
+  "anomalies_second_blocked@nosetpoints": {
+    "instances": 155724,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 21500,
+    "prevalence_pct": 13.8065,
+    "missing_before_imputation": 2,
+    "missing_after_imputation": 0,
+    "arff_sha256": "46005504696a8900d21fb8f515a4fe56ea7840cfc5bfbb1f157de3f0a99aa4ff"
+  },
+  "anomalies_high_blocked@nosetpoints": {
+    "instances": 141552,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 7328,
+    "prevalence_pct": 5.1769,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8cd5ee272bb8588d7f674b237c2943bf68653b67d53e9c1b0e0354060cd5fe3f"
+  },
+  "anomalies_DoS_attack@nosetpoints": {
+    "instances": 135488,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 1264,
+    "prevalence_pct": 0.9329,
+    "missing_before_imputation": 1,
+    "missing_after_imputation": 0,
+    "arff_sha256": "189b78605a8b650cb77018c8efacc0e30a8a4428524dfcecbc43541f2b0a25f3"
+  },
+  "anomalies_spoofing@nosetpoints": {
+    "instances": 189048,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 54824,
+    "prevalence_pct": 29.0,
+    "missing_before_imputation": 2,
+    "missing_after_imputation": 0,
+    "arff_sha256": "3ccd2f22d30eb75a406e8975f8a66e199ae2331d9764665157b090f9892f95f2"
+  },
+  "anomalies_bad_conection@nosetpoints": {
+    "instances": 165564,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 31340,
+    "prevalence_pct": 18.9292,
+    "missing_before_imputation": 2,
+    "missing_after_imputation": 0,
+    "arff_sha256": "0fd80328706cf07519076212a95611e98dc750c2d6d7a482bd1fbc130376fedf"
+  },
+  "anomalies_hits_1@nosetpoints": {
+    "instances": 135633,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 1409,
+    "prevalence_pct": 1.0388,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "fcd69be55f2a984b648274b58986fb55bb4b520ee8a2818f61589e91517544c9"
+  },
+  "anomalies_hits_2@nosetpoints": {
+    "instances": 135379,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 1155,
+    "prevalence_pct": 0.8532,
+    "missing_before_imputation": 8,
+    "missing_after_imputation": 0,
+    "arff_sha256": "e548f2aef78055c160f81f645f8d7a2415dfb350c9a3ffe900132e0d9a638847"
+  },
+  "anomalies_hits_3@nosetpoints": {
+    "instances": 135426,
+    "attributes": 8,
+    "nominal_attributes": 6,
+    "anomalies": 1202,
+    "prevalence_pct": 0.8876,
+    "missing_before_imputation": 4,
+    "missing_after_imputation": 0,
+    "arff_sha256": "4ceb4de6517d4f7e3e538e5c1c1f5768154c2e38310f6dcd8fecece912c85728"
+  },
+  "anomalies_hits_1@numeric": {
+    "instances": 135633,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1409,
+    "prevalence_pct": 1.0388,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "cada95fde423438ab18d9cb0ba9d45afef132e82e34351d3adf3d3743f7d0531"
+  },
+  "anomalies_plastic_bag@numeric": {
+    "instances": 187367,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 53143,
+    "prevalence_pct": 28.3631,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8fb3efb4a46561b6368856bf1aeacea7a77c19ef61bc72361d87d85bd6e86150"
+  },
+  "anomalies_second_blocked@numeric": {
+    "instances": 155724,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 21500,
+    "prevalence_pct": 13.8065,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "a0e8a75879e938f463508f317def406f6e81e6fe6d3c573ba1aa1a862dd577a3"
+  },
+  "wdt@numeric": {
+    "instances": 9206,
+    "attributes": 40,
+    "nominal_attributes": 0,
+    "anomalies": 1459,
+    "prevalence_pct": 15.8484,
+    "missing_before_imputation": 0,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8e2f404b0a6ff32dacdc160c55e3c61a66e3b1060948aa242bb101561bc4150c"
+  },
+  "anomalies_spoofing@difflabel": {
+    "instances": 189048,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 54824,
+    "prevalence_pct": 29.0,
+    "missing_before_imputation": 22,
+    "missing_after_imputation": 0,
+    "arff_sha256": "beed3ec2a99fe035785488c0b934ed9ad220a30ac5efea7eb47ba19100bbccb2"
+  },
+  "anomalies_normal@numeric": {
+    "instances": 134224,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 0,
+    "prevalence_pct": 0.0,
+    "missing_before_imputation": 11,
+    "missing_after_imputation": 0,
+    "arff_sha256": "82c0828de6abe41f02371004a50362f175732bcb4ec5628cc9962c1477b7fbbf"
+  },
+  "anomalies_blocked_1@numeric": {
+    "instances": 135168,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 944,
+    "prevalence_pct": 0.6984,
+    "missing_before_imputation": 26,
+    "missing_after_imputation": 0,
+    "arff_sha256": "cc0a8b64f474836c4ee8c2cb00d16210c6c73ed5dc1089ff9409002c1a6f0c16"
+  },
+  "anomalies_blocked_2@numeric": {
+    "instances": 134838,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 614,
+    "prevalence_pct": 0.4554,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "939af0d72169cfdc2bf6c34e0e8734240f17bcb51fc4496365f8cddb546e310c"
+  },
+  "anomalies_poly_2@numeric": {
+    "instances": 137512,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 3288,
+    "prevalence_pct": 2.3911,
+    "missing_before_imputation": 32,
+    "missing_after_imputation": 0,
+    "arff_sha256": "4a1c2b15e8b0eed1e2f25a7d256a28ec3aa5b289dd593394c5e71e8d14526112"
+  },
+  "anomalies_poly_7@numeric": {
+    "instances": 137067,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 2843,
+    "prevalence_pct": 2.0742,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f410b6d872510e15166e7303f0483d2877eefbff09af4851a7aff890dff2b8e8"
+  },
+  "anomalies_wet_sensor@numeric": {
+    "instances": 134895,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 671,
+    "prevalence_pct": 0.4974,
+    "missing_before_imputation": 23,
+    "missing_after_imputation": 0,
+    "arff_sha256": "3f89a26114d61becbd543deba06ba0a3ca29e21c16c7b1c5669917b193270327"
+  },
+  "anomalies_high_blocked@numeric": {
+    "instances": 141552,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 7328,
+    "prevalence_pct": 5.1769,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "7dc1a343862519aac428d8d323eac6016b91ddcdf7640b5cf70cfd6cba88d38e"
+  },
+  "anomalies_DoS_attack@numeric": {
+    "instances": 135488,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1264,
+    "prevalence_pct": 0.9329,
+    "missing_before_imputation": 20,
+    "missing_after_imputation": 0,
+    "arff_sha256": "08076d93bdcbcb1a1c18a4c4e1808055ed0d3f9292cc5a5e9ae048da24e7a98d"
+  },
+  "anomalies_spoofing@numeric": {
+    "instances": 189048,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 54824,
+    "prevalence_pct": 29.0,
+    "missing_before_imputation": 22,
+    "missing_after_imputation": 0,
+    "arff_sha256": "dbaf9457c063ee2bfdd2798550381ff6fc1b4cafa1c61f48e8488d871eb6f7e2"
+  },
+  "anomalies_bad_conection@numeric": {
+    "instances": 165564,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 31340,
+    "prevalence_pct": 18.9292,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "bc455159b675e69e1a854476a1d3e96a24329842f0fd9d946e41f5e7991c1c28"
+  },
+  "anomalies_hits_2@numeric": {
+    "instances": 135379,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1155,
+    "prevalence_pct": 0.8532,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "51621260a29bf2767e35ab17c9363422be566c12e141f342fa905d3f5e885b49"
+  },
+  "anomalies_hits_3@numeric": {
+    "instances": 135426,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1202,
+    "prevalence_pct": 0.8876,
+    "missing_before_imputation": 25,
+    "missing_after_imputation": 0,
+    "arff_sha256": "3090116e72f113e7319144bd55c6fe39f991ff47f307ff6c410218f59ce5a237"
+  },
+  "anomalies_normal@noscale": {
+    "instances": 134224,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 0,
+    "prevalence_pct": 0.0,
+    "missing_before_imputation": 11,
+    "missing_after_imputation": 0,
+    "arff_sha256": "c9a8115029f877b2cc969851d4f218c85ea2f784687a939a6b0c9e9f96048e0d"
+  },
+  "anomalies_plastic_bag@noscale": {
+    "instances": 187367,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 53143,
+    "prevalence_pct": 28.3631,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "1c4530fe4cbcfd730894fc262d81a2b434c06a7fbbc249e49e7c542809071406"
+  },
+  "anomalies_blocked_1@noscale": {
+    "instances": 135168,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 944,
+    "prevalence_pct": 0.6984,
+    "missing_before_imputation": 26,
+    "missing_after_imputation": 0,
+    "arff_sha256": "e82987ba754ead43158c63a0969774eca821a12dd3424207ef172e6422a88567"
+  },
+  "anomalies_blocked_2@noscale": {
+    "instances": 134838,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 614,
+    "prevalence_pct": 0.4554,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "428d62aef46a30a207d8581daba7c6925a4e5ca62782b542bbbbe958ebef4d42"
+  },
+  "anomalies_poly_2@noscale": {
+    "instances": 137512,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 3288,
+    "prevalence_pct": 2.3911,
+    "missing_before_imputation": 32,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f4557f2cd06b31a09471e0a65ca9cce9a3fb967c77d6ae2d692f08a5a727aa12"
+  },
+  "anomalies_poly_7@noscale": {
+    "instances": 137067,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 2843,
+    "prevalence_pct": 2.0742,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "98cc7182a8c412aff933f592e40a4a6efa671b8f2e06be88c2ef049da48dec75"
+  },
+  "anomalies_wet_sensor@noscale": {
+    "instances": 134895,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 671,
+    "prevalence_pct": 0.4974,
+    "missing_before_imputation": 23,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8692e656bd32ab6ff9f1dfe28938eae2a2bf50ab715c2fbd0e1640f056bbc564"
+  },
+  "anomalies_second_blocked@noscale": {
+    "instances": 155724,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 21500,
+    "prevalence_pct": 13.8065,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "5225e2e2011703581ba73e64aed62be2386a634eaacf94517ecdbfe663a3a3bd"
+  },
+  "anomalies_high_blocked@noscale": {
+    "instances": 141552,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 7328,
+    "prevalence_pct": 5.1769,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f0b4f36d586052bceb8c1375bdd8b2eeef7ee58b0d84cd6e2545680be32799e8"
+  },
+  "anomalies_DoS_attack@noscale": {
+    "instances": 135488,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1264,
+    "prevalence_pct": 0.9329,
+    "missing_before_imputation": 20,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8c077e9efde250aa2de785f0d53805aeafef186ee22c46d9c7bf68194812f82d"
+  },
+  "anomalies_spoofing@noscale": {
+    "instances": 189048,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 54824,
+    "prevalence_pct": 29.0,
+    "missing_before_imputation": 22,
+    "missing_after_imputation": 0,
+    "arff_sha256": "ad1e8942d64295f1881a63c6aa6ff9342fabf046e43ecf1b41f843dcb72d5a86"
+  },
+  "anomalies_bad_conection@noscale": {
+    "instances": 165564,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 31340,
+    "prevalence_pct": 18.9292,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "d35de90063e58fbcdc312b43630eb170a7bce9714a5c6f1440a947cf019aaa32"
+  },
+  "anomalies_hits_1@noscale": {
+    "instances": 135633,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1409,
+    "prevalence_pct": 1.0388,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "7ad61cceb0eaa0fc94cd03f3d2bbca7d8e7e5ee2775bad659b3d53a549428a47"
+  },
+  "anomalies_hits_2@noscale": {
+    "instances": 135379,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1155,
+    "prevalence_pct": 0.8532,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "36d8b50b257b3c529988bc95336da1792a1e923fbf2b167843ecebf45fe0a3f0"
+  },
+  "anomalies_hits_3@noscale": {
+    "instances": 135426,
+    "attributes": 14,
+    "nominal_attributes": 6,
+    "anomalies": 1202,
+    "prevalence_pct": 0.8876,
+    "missing_before_imputation": 25,
+    "missing_after_imputation": 0,
+    "arff_sha256": "cfd019d836bc438e32b0d1a01478d009c0e8264ac4b653fe4d7daa5d37e8787a"
+  },
+  "anomalies_normal@numeric+noscale": {
+    "instances": 134224,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 0,
+    "prevalence_pct": 0.0,
+    "missing_before_imputation": 11,
+    "missing_after_imputation": 0,
+    "arff_sha256": "7dbe7fcea052a75d776be81063ad6e470576a890b1316841f23ae2b62cfe5ab3"
+  },
+  "anomalies_plastic_bag@numeric+noscale": {
+    "instances": 187367,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 53143,
+    "prevalence_pct": 28.3631,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f9a9a2ec2e74a6b87f06664f2f4dbe6812fd61ca816adc0c8ddca98f840962e4"
+  },
+  "anomalies_blocked_1@numeric+noscale": {
+    "instances": 135168,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 944,
+    "prevalence_pct": 0.6984,
+    "missing_before_imputation": 26,
+    "missing_after_imputation": 0,
+    "arff_sha256": "ae5fbd95f499f5b8c48181acb2aa0d686e1ae059ce1ba39d60b0680bbfe98e0d"
+  },
+  "anomalies_blocked_2@numeric+noscale": {
+    "instances": 134838,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 614,
+    "prevalence_pct": 0.4554,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "1ef88503c0ebe000776d7e319a1685076221db6a6bfcd476bb43842a58febca3"
+  },
+  "anomalies_poly_2@numeric+noscale": {
+    "instances": 137512,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 3288,
+    "prevalence_pct": 2.3911,
+    "missing_before_imputation": 32,
+    "missing_after_imputation": 0,
+    "arff_sha256": "8b30fe79ec2d9a9c43e152491f7ca31548f3e41f408a5ee87d0be87768dec51f"
+  },
+  "anomalies_poly_7@numeric+noscale": {
+    "instances": 137067,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 2843,
+    "prevalence_pct": 2.0742,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "289aa9d341713e95d9ee38a4795e9d06ac65388caee6cdcf85467813e7f3a38b"
+  },
+  "anomalies_wet_sensor@numeric+noscale": {
+    "instances": 134895,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 671,
+    "prevalence_pct": 0.4974,
+    "missing_before_imputation": 23,
+    "missing_after_imputation": 0,
+    "arff_sha256": "48fe8fa860f55c03bd123b2648788b05b6fe2a7d51089f8cc3e0ae3f591eb193"
+  },
+  "anomalies_second_blocked@numeric+noscale": {
+    "instances": 155724,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 21500,
+    "prevalence_pct": 13.8065,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f5200e5d5cb865d812f3a9b812bd652183fe6e423894494570c33b039fc39cb5"
+  },
+  "anomalies_high_blocked@numeric+noscale": {
+    "instances": 141552,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 7328,
+    "prevalence_pct": 5.1769,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "4512c847f1b98ba5e537216e19a1a5c34203daaf5efe1dec739806f54ed79ee9"
+  },
+  "anomalies_DoS_attack@numeric+noscale": {
+    "instances": 135488,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1264,
+    "prevalence_pct": 0.9329,
+    "missing_before_imputation": 20,
+    "missing_after_imputation": 0,
+    "arff_sha256": "e9e1aa4e2535959470b8a9d2765981dff0b188d4dbb6973e429f7e6f05f6911e"
+  },
+  "anomalies_spoofing@numeric+noscale": {
+    "instances": 189048,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 54824,
+    "prevalence_pct": 29.0,
+    "missing_before_imputation": 22,
+    "missing_after_imputation": 0,
+    "arff_sha256": "ad1495f78f0cb022ac2f652489903e0c21f3705e27693347fd383f0732a22501"
+  },
+  "anomalies_bad_conection@numeric+noscale": {
+    "instances": 165564,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 31340,
+    "prevalence_pct": 18.9292,
+    "missing_before_imputation": 21,
+    "missing_after_imputation": 0,
+    "arff_sha256": "e7ff86078a855042e91e2a82184147800d4929ff8132d5eb90d059d02cddcd4a"
+  },
+  "anomalies_hits_1@numeric+noscale": {
+    "instances": 135633,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1409,
+    "prevalence_pct": 1.0388,
+    "missing_before_imputation": 31,
+    "missing_after_imputation": 0,
+    "arff_sha256": "94152f2f52f109d8d6cc292a314f5638ca00f49304c02e5b4960f96e36dac140"
+  },
+  "anomalies_hits_2@numeric+noscale": {
+    "instances": 135379,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1155,
+    "prevalence_pct": 0.8532,
+    "missing_before_imputation": 33,
+    "missing_after_imputation": 0,
+    "arff_sha256": "d269e1042d19b60ce27a74e9d827b8e753e2c2174dc0d5dd6a0f5b2e5c93caca"
+  },
+  "anomalies_hits_3@numeric+noscale": {
+    "instances": 135426,
+    "attributes": 14,
+    "nominal_attributes": 0,
+    "anomalies": 1202,
+    "prevalence_pct": 0.8876,
+    "missing_before_imputation": 25,
+    "missing_after_imputation": 0,
+    "arff_sha256": "fcdc4773cf9ec7b8456ff2350bc20a92c5ff91b481683309081949577763dd23"
+  }
+}
