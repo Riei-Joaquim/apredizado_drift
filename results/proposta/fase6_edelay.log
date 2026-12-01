@@ -1,0 +1,16 @@
+12 jobs, 0 já concluídos, 12 a rodar; custo estimado 3h20 de CPU, ~0h50 com 4 workers
+   por experimento: {'E_delay': 12}
+[1/12 18:09 ETA 4h29] hai orig s1: κ=0.7612 mcc=0.7625 [0h52]
+[2/12 18:10 ETA 1h49] hai orig s1: κ=0.2259 mcc=0.2282 [0h53]
+[3/12 18:21 ETA 1h06] hai none s1: κ=0.7305 mcc=0.7315 [1h04]
+[4/12 18:21 ETA 0h33] hai none s1: κ=0.3487 mcc=0.3504 [1h04]
+[5/12 18:22 ETA 0h33] wdt orig s1: κ=0.0826 mcc=0.0827 [0h00]
+[6/12 18:22 ETA 0h33] wdt orig s1: κ=0.1061 mcc=0.1063 [0h00]
+[7/12 18:23 ETA 0h33] wdt none s1: κ=0.1029 mcc=0.1044 [0h00]
+[8/12 18:23 ETA 0h33] wdt none s1: κ=0.1126 mcc=0.1134 [0h00]
+[9/12 18:24 ETA 0h33] wdt eddm s1: κ=0.0533 mcc=0.0533 [0h00]
+[10/12 18:24 ETA 0h33] wdt eddm s1: κ=0.0922 mcc=0.0922 [0h00]
+[11/12 18:34 ETA 0h15] hai eddm s1: κ=0.7585 mcc=0.7612 [0h24]
+[12/12 18:34 ETA 0h00] hai eddm s1: κ=0.1436 mcc=0.1504 [0h24]
+
+fim: 12 ok, 0 falhas, 1h18

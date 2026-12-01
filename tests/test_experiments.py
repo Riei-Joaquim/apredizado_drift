@@ -49,3 +49,40 @@ def test_dataset_patterns_keep_base_and_variants_apart():
 def test_jobs_sorted_by_cost():
     costs = [j.cost for j in X.expand(CFG)]
     assert costs == sorted(costs, reverse=True)
+
+
+PROP = X.load_config(ds.ROOT / "configs" / "proposta.yaml")
+
+
+def test_proposal_grid_shares_jobs_and_carries_instrumentation():
+    jobs = X.expand(PROP)
+    assert len({j.key for j in jobs}) == len(jobs)
+    per = Counter(e for j in jobs for e in j.experiments)
+    assert per["F4_explore"] == 7 * 10 and per["F3_ref_wdt"] == 2 * 10
+    wdt_orig = [j for j in jobs if j.dataset == "wdt" and j.label == "orig" and not j.opts.get("label_delay")
+                and j.runs_dir == "results/proposta/runs"]
+    assert len(wdt_orig) == 10 and all(set(j.experiments) == {"F3_ref_wdt", "F4_explore"} for j in wdt_orig)
+    # passe de custo: pasta própria e sem instrumentação, não se confunde com os runs instrumentados
+    cost = [j for j in jobs if "F5_cost" in j.experiments]
+    assert len(cost) == 2 * 7 and all(j.opts == {} and j.experiments == ["F5_cost"] for j in cost)
+    assert all(j.stem.parent.parent == ds.ROOT / "results" / "proposta" / "cost" for j in cost)
+    j = wdt_orig[0]
+    assert j.cli == L.TABLE2["RS_ARF_HDDM_A"]
+    assert j.opts == {"drift_log_every": 10, "memory_every": 500}
+    assert j.stem.parent == ds.ROOT / "results" / "proposta" / "runs" / "wdt"
+    hai = next(j for j in jobs if j.dataset == "hai" and j.label == "orig")
+    assert hai.opts["memory_every"] == 10_000
+    assert {j.seed for j in jobs if j.label == "NoChange"} == {1}  # determinístico
+
+
+def test_label_delay_is_a_grid_dimension():
+    delayed = [j for j in X.expand(PROP, only=["E_delay"])]
+    assert sorted({j.opts["label_delay"] for j in delayed}) == [60, 600]
+    assert all(j.stem.name.endswith(f"__d{j.opts['label_delay']}") for j in delayed)
+    assert len(delayed) == 2 * 3 * 2  # 2 datasets × 3 variantes (orig, none, eddm) × 2 atrasos
+
+
+def test_replication_stems_unchanged():
+    job = next(j for j in X.expand(CFG, only=["E2"]) if j.dataset == "wdt" and j.label == "RS_ARF_HDDM_A")
+    assert job.stem == ds.ROOT / "results" / "runs" / "wdt" / f"RS_ARF_HDDM_A__s{job.seed}"
+    assert job.opts == {}

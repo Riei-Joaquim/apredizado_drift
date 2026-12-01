@@ -21,3 +21,13 @@ f5ee576aabaa1f146e671a4228129e26ea921addd577a179c7e0299aefbc7c22  data/raw/hai/h
 32eea046dd7c72027c636948884afc084e82e246b950009208a7ea21971997f4  data/raw/hai/hai-20.07/test1.csv
 ec92d783e1f5bafa84cd0940c8acb6c5402b9bee6de7fe7539a8e4d06977a442  data/raw/hai/hai-20.07/train2.csv
 0b21b05b0ebce16ee560c7d35aaf5ecba494d0801ebcbe93f0648e622bdc8a09  data/raw/hai/hai-20.07/test2.csv
+53007b0ba604fbf338e7ac2e08cd81d874b5d1388f3aecb213ddcba5bf2bec4a  data/raw/hai/hai-23.05/hai-train1.csv
+78c7f1d4de1f2ab9ccc2f8c719f80f831033543adb0c81d0d78f84f40838d4be  data/raw/hai/hai-23.05/hai-test1.csv
+0e520e82bf78a661ab19ce4967f3c766bd809820f457a9c90c365102d4534c56  data/raw/hai/hai-23.05/hai-train2.csv
+b2b8dd295aefd87e39260fe43cb4c73ee86d6264b0ac4b0761e7efb0c2b545c3  data/raw/hai/hai-23.05/hai-test2.csv
+bfcec2dc05adea103e7491546b0e28268faaa26d3cc717d10f4595c94b81e85d  data/raw/hai/hai-23.05/hai-train3.csv
+56658c83657d42a65db982b864362e0d0ffeb96d1f7b357d5e76e3a5c522d940  data/raw/hai/hai-23.05/hai-train4.csv
+eaf69edb9c5834bc393afd7bf658b5e408d34fd7bfc3261f80516765fb818fbc  data/raw/hai/hai-23.05/label-test1.csv
+8090c44981176e39b0f01a7126a80248ac0b93355c00f9db4d4e2f2106452b92  data/raw/hai/hai-23.05/label-test2.csv
+9d8fb32ee1e816c88f93c8d661f90a7736802582d3572a1e1ebd953783353da6  data/raw/hai/hai-23.05/summary_label1.txt
+b564024a105981415a81dd1b338a48ad7ad5be511849884232540f1a6550e5c1  data/raw/hai/hai-23.05/summary_label2.txt

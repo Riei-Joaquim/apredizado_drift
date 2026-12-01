@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "AbstractMOAObject.java", line 41, in moa.AbstractMOAObject.measureByteSize
+Exception: Java Exception
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "d:\apredizado_drift\src\a_adc\experiments.py", line 169, in run_job
+    t0 = time.time()
+            ^^^^^^^^^
+  File "d:\apredizado_drift\src\a_adc\evaluate.py", line 152, in prequential
+    sampler.sample(t)
+  File "d:\apredizado_drift\src\a_adc\evaluate.py", line 243, in sample
+    self.arf_bytes.append(int(target.measureByteSize()))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space

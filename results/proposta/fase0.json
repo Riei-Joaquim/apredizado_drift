@@ -1,0 +1,305 @@
+{
+ "A": {
+  "detector_defaults": {
+   "hddm_a": {
+    "driftConfidence": "0.001",
+    "warningConfidence": "0.005",
+    "typeOfTest": "Two-sided"
+   },
+   "adwin": {
+    "deltaAdwin": "0.002"
+   },
+   "hddm_w": {
+    "driftConfidence": "0.001",
+    "warningConfidence": "0.005",
+    "lambda": "0.05",
+    "typeOfTest": "One-sided"
+   },
+   "ph": {
+    "minNumInstances": "30",
+    "delta": "0.005",
+    "lambda": "50.0",
+    "alpha": "0.9999"
+   },
+   "eddm": {}
+  },
+  "hddm_a_warn_warning": {
+   "driftConfidence": "0.005",
+   "warningConfidence": "0.005",
+   "typeOfTest": "Two-sided"
+  },
+  "variants": {
+   "orig": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x HDDM_A_Test -p HDDM_A_Test)",
+    "acc_before": 0.8847,
+    "acc_after": 0.8791,
+    "cpu_s": 49.453125,
+    "drifts": 100,
+    "warnings": 100,
+    "drifts_before": 0,
+    "drifts_after": 100,
+    "first_drift_after": 262,
+    "trees_with_drift_after": 95,
+    "offset": -1
+   },
+   "none": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x HDDM_A_Test -p HDDM_A_Test -u)",
+    "acc_before": 0.8847,
+    "acc_after": 0.8561,
+    "cpu_s": 36.984375,
+    "drifts": 0,
+    "warnings": 0,
+    "drifts_before": 0,
+    "drifts_after": 0,
+    "first_drift_after": null,
+    "trees_with_drift_after": 0,
+    "offset": null
+   },
+   "adwin": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x ADWINChangeDetector -p ADWINChangeDetector)",
+    "acc_before": 0.8847,
+    "acc_after": 0.8797,
+    "cpu_s": 40.96875,
+    "drifts": 100,
+    "warnings": 100,
+    "drifts_before": 0,
+    "drifts_after": 100,
+    "first_drift_after": 260,
+    "trees_with_drift_after": 100,
+    "offset": -1
+   },
+   "hddm_w": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x HDDM_W_Test -p HDDM_W_Test)",
+    "acc_before": 0.8807,
+    "acc_after": 0.8739,
+    "cpu_s": 44.28125,
+    "drifts": 1411,
+    "warnings": 1121,
+    "drifts_before": 671,
+    "drifts_after": 740,
+    "first_drift_after": 52,
+    "trees_with_drift_after": 96,
+    "offset": -1
+   },
+   "ph": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x PageHinkleyDM -p PageHinkleyDM)",
+    "acc_before": 0.8847,
+    "acc_after": 0.8672,
+    "cpu_s": 37.96875,
+    "drifts": 55,
+    "warnings": 55,
+    "drifts_before": 0,
+    "drifts_after": 55,
+    "first_drift_after": 688,
+    "trees_with_drift_after": 55,
+    "offset": -1
+   },
+   "eddm": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x EDDM -p EDDM)",
+    "acc_before": 0.8697,
+    "acc_after": 0.8696,
+    "cpu_s": 41.453125,
+    "drifts": 3069,
+    "warnings": 3069,
+    "drifts_before": 1734,
+    "drifts_after": 1335,
+    "first_drift_after": 3,
+    "trees_with_drift_after": 69,
+    "offset": -1
+   },
+   "hddm_a_warn": {
+    "cli": "meta.imbalanced.RebalanceStream -l (meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x HDDM_A_Test -p (HDDM_A_Test -d 0.005))",
+    "acc_before": 0.8847,
+    "acc_after": 0.8778,
+    "cpu_s": 38.4375,
+    "drifts": 99,
+    "warnings": 139,
+    "drifts_before": 0,
+    "drifts_after": 99,
+    "first_drift_after": 262,
+    "trees_with_drift_after": 95,
+    "offset": -1
+   },
+   "arf_only": {
+    "cli": "meta.AdaptiveRandomForest -l (ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z) -x HDDM_A_Test -p HDDM_A_Test",
+    "acc_before": 0.8847,
+    "acc_after": 0.8791,
+    "cpu_s": 36.65625,
+    "drifts": 100,
+    "warnings": 100,
+    "drifts_before": 0,
+    "drifts_after": 100,
+    "first_drift_after": 262,
+    "trees_with_drift_after": 95,
+    "offset": -1
+   },
+   "NoChange": {
+    "cli": "functions.NoChange",
+    "acc_before": 0.5345,
+    "acc_after": 0.4986,
+    "cpu_s": 0.65625
+   },
+   "MajorityClass": {
+    "cli": "functions.MajorityClass",
+    "acc_before": 0.638,
+    "acc_after": 0.5333,
+    "cpu_s": 0.640625
+   }
+  }
+ },
+ "B": {
+  "orig": {
+   "drifts": 891,
+   "warnings": 891,
+   "drifts_preceded_by_warning": 891,
+   "lag_warning_to_drift": {
+    "zero": 891,
+    "positive": 0,
+    "median_positive": null
+   }
+  },
+  "hddm_a_warn": {
+   "drifts": 877,
+   "warnings": 939,
+   "drifts_preceded_by_warning": 862,
+   "lag_warning_to_drift": {
+    "zero": 727,
+    "positive": 135,
+    "median_positive": 1.0
+   }
+  }
+ },
+ "C": {
+  "runs": [
+   {
+    "every": null,
+    "cpu_s": 20.078125,
+    "identical_to_replication": true,
+    "overhead_pct": 8.30172777075433
+   },
+   {
+    "every": null,
+    "cpu_s": 19.296875,
+    "identical_to_replication": true,
+    "overhead_pct": 4.08765276021914
+   },
+   {
+    "every": 1,
+    "cpu_s": 27.28125,
+    "identical_to_replication": true,
+    "overhead_pct": 47.155499367888744
+   },
+   {
+    "every": 10,
+    "cpu_s": 19.75,
+    "identical_to_replication": true,
+    "overhead_pct": 6.531816266329549
+   },
+   {
+    "every": 100,
+    "cpu_s": 18.1875,
+    "identical_to_replication": true,
+    "overhead_pct": -1.896333754740831
+   },
+   {
+    "every": null,
+    "cpu_s": 17.78125,
+    "identical_to_replication": true,
+    "overhead_pct": -4.087652760219129
+   }
+  ],
+  "offset": -1,
+  "k1_last_on_matches_poll": true,
+  "k10_matches_k1": true,
+  "k10_ambiguous": 0,
+  "k100_matches_k1": false,
+  "k100_ambiguous": 30
+ },
+ "D_hai_prefix": [
+  {
+   "instances": 25000,
+   "train_cpu_s": 22.15625,
+   "arf_bytes": 2729232,
+   "arf_measure_s": 0.2280789999931585,
+   "learner_bytes": 94992568,
+   "learner_measure_s": 2.0118806999817025,
+   "jvm_heap_used_mb": 395.9248504638672
+  },
+  {
+   "instances": 50000,
+   "train_cpu_s": 50.25,
+   "arf_bytes": 2729168,
+   "arf_measure_s": 0.04642730002524331,
+   "learner_bytes": 187308912,
+   "learner_measure_s": 3.6911592000105884,
+   "jvm_heap_used_mb": 346.5381622314453
+  },
+  {
+   "instances": 100000,
+   "train_cpu_s": 103.25,
+   "arf_bytes": 2729168,
+   "arf_measure_s": 0.06880889998865314,
+   "learner_bytes": 371593640,
+   "learner_measure_s": 8.377243099996122,
+   "jvm_heap_used_mb": 1371.039649963379
+  }
+ ],
+ "D": [
+  {
+   "instances": 1000,
+   "train_cpu_s": 0.90625,
+   "arf_bytes": 1807632,
+   "arf_measure_s": 0.10162790000322275,
+   "learner_bytes": 4355368,
+   "learner_measure_s": 0.09850160000496544,
+   "jvm_heap_used_mb": 62.943992614746094,
+   "rs_buffers": {
+    "batch": 1000,
+    "batchMinority": 1000,
+    "batchMajority": 0
+   }
+  },
+  {
+   "instances": 3000,
+   "train_cpu_s": 2.765625,
+   "arf_bytes": 1807568,
+   "arf_measure_s": 0.04475490000913851,
+   "learner_bytes": 9419144,
+   "learner_measure_s": 0.14817680002306588,
+   "jvm_heap_used_mb": 73.48001861572266,
+   "rs_buffers": {
+    "batch": 3000,
+    "batchMinority": 3000,
+    "batchMajority": 0
+   }
+  },
+  {
+   "instances": 6000,
+   "train_cpu_s": 11.21875,
+   "arf_bytes": 2797768,
+   "arf_measure_s": 0.03422359999967739,
+   "learner_bytes": 3131416,
+   "learner_measure_s": 0.06923110000207089,
+   "jvm_heap_used_mb": 35.62229919433594,
+   "rs_buffers": {
+    "batch": 112,
+    "batchMinority": 60,
+    "batchMajority": 52
+   }
+  },
+  {
+   "instances": 9206,
+   "train_cpu_s": 24.90625,
+   "arf_bytes": 6812448,
+   "arf_measure_s": 0.12943499998073094,
+   "learner_bytes": 7241856,
+   "learner_measure_s": 0.1357709000003524,
+   "jvm_heap_used_mb": 61.729400634765625,
+   "rs_buffers": {
+    "batch": 150,
+    "batchMinority": 106,
+    "batchMajority": 44
+   }
+  }
+ ]
+}

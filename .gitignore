@@ -22,11 +22,11 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Resultados brutos por run (regeneráveis); os consolidados results/*.parquet são versionados
-results/runs/
+# Resultados: os runs brutos (results/runs/, results/proposta/runs/) são versionados porque são
+# pequenos, caros de regerar e lidos pelos scripts de análise. Ficam fora os logs da replicação
+# e o cache dos detectores-sonda (refeito por scripts/proposta_fase6_sonda.py em ~8 min).
 results/*.log
-
-moa-release-2021.07.0/
+results/proposta/fase6/sonda/
 
 # Distribuição do MOA 2021.07 baixada manualmente (E7c); não versionar
 moa-release-2021.07.0/

@@ -256,6 +256,31 @@ def table_sensitivity(runs: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+BASELINES = ["NoChange", "MajorityClass"]
+
+
+def table_e8(runs: pd.DataFrame) -> pd.DataFrame:
+    """E8: baselines triviais vs. learners do A-ADC (seed 1).
+
+    No aNomalies cada artefato é o ``normal`` seguido de um único bloco de anomalia (uma só
+    troca de rótulo), então o ``NoChange`` (repete o rótulo anterior) erra uma vez por artefato.
+    """
+    arts = anomalies_artefacts(runs)
+    rows = []
+    for label in BASELINES + T2:
+        o = overall(runs, arts, label)
+        if o is None:
+            continue
+        sel = runs[(runs.label == label) & (runs.seed == 1) & (runs.moa == "capymoa") & runs.dataset.isin(arts)]
+        row = {"classificador": label, "κ aNomalies": o["kappa"], "F1A aNomalies": o["f1_1"],
+               "RecallA aNomalies": o["recall_1"], "FN aNomalies": int(sel.fn.sum()), "FP aNomalies": int(sel.fp.sum())}
+        for d in ("wdt", "hai"):
+            r = _run(runs, d, label)
+            row[f"κ {d.upper()}"] = r.kappa if r is not None else np.nan
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def table_e0() -> pd.DataFrame:
     return pd.read_csv(RESULTS / "e0_kpss.csv")
 
@@ -276,7 +301,7 @@ def all_tables(runs: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
             "t9_spear_vs_aadc": table9(runs), "t10_wdt_recall_f1": table10(runs),
             "e3_tuning_grid": table_e3(runs), "e3_tuning_flags": table_e3_flags(runs),
             "e3_vs_paper": table_e3_paper(runs), "e6_samknn": table_e6(runs),
-            "e7_sensitivity": table_sensitivity(runs), "e0_kpss": table_e0(), "e4_spear_batch": table_e4(),
+            "e7_sensitivity": table_sensitivity(runs), "e8_trivial_baselines": table_e8(runs), "e0_kpss": table_e0(), "e4_spear_batch": table_e4(),
             "e5_stream_to_offline": table_e5()}
 
 

@@ -1,0 +1,5 @@
+1 jobs, 0 já concluídos, 1 a rodar; custo estimado 0h39 de CPU, ~0h39 com 1 workers
+   por experimento: {'F5_pilot_hai2305': 1}
+[1/1 00:31 ETA 0h00] hai2305 none s1: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+
+fim: 0 ok, 1 falhas, 1h13

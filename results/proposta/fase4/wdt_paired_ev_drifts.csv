@@ -1,0 +1,7 @@
+variant,seeds,ev_drifts_orig,ev_drifts_variant,ev_drifts_variant_sd,delta_mean,delta_sd,delta_min,delta_max,same_sign,verdict
+none,10,783.9,0.0,0.0,-783.9,99.43780859299837,-891.0,-553.0,True,efeito relevante
+adwin,10,783.9,180.9,12.97390543445659,-603.0,104.26675191812372,-714.0,-348.0,True,efeito relevante
+hddm_w,10,783.9,27.8,4.417138339593985,-756.1,101.12418108444686,-874.0,-523.0,True,efeito relevante
+ph,10,783.9,17.8,7.64198926981712,-766.1,98.29146001108698,-868.0,-532.0,True,efeito relevante
+eddm,10,783.9,267.1,17.188174229199948,-516.8,106.66020813780554,-631.0,-265.0,True,efeito relevante
+hddm_a_warn,10,783.9,782.9,99.80475383912777,-1.0,6.716480559869962,-14.0,6.0,False,sem diferença detectável

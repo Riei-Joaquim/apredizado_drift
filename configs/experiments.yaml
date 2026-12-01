@@ -64,5 +64,10 @@ experiments:
     datasets: ["anomalies_*@numeric", "anomalies_*@noscale", "anomalies_*@numeric+noscale"]
     learners: [RS_HAT_P, RS_HAT_ADWIN, DDM_NB_HDDM_A]
     seeds: [1]
+  E8:
+    description: "Baselines triviais (NoChange, MajorityClass): quanto do κ ≈ 0,9999 do aNomalies vem só da ordem dos rótulos"
+    datasets: ["anomalies_*", wdt, hai]
+    learners: [NoChange, MajorityClass]
+    seeds: [1]
 # E7b (spoofing rotulado só onde difere do normal) não roda: o s4u difere em 100 % dos
 # timestamps, então os dois rótulos são idênticos (Fase 5).

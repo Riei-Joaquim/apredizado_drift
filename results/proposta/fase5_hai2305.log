@@ -1,0 +1,16 @@
+12 jobs, 0 já concluídos, 12 a rodar; custo estimado 7h52 de CPU, ~3h56 com 2 workers
+   por experimento: {'F5_hai2305': 12}
+[1/12 02:08 ETA 9h20] hai2305 orig s1: κ=0.9636 mcc=0.9636 [0h49]
+[2/12 02:10 ETA 4h27] hai2305 orig s2: κ=0.9662 mcc=0.9662 [0h52]
+[3/12 03:16 ETA 5h58] hai2305 orig s3: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+[4/12 03:32 ETA 4h29] hai2305 none s1: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+[5/12 04:18 ETA 4h13] hai2305 none s2: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+[6/12 04:22 ETA 3h05] hai2305 none s3: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+[7/12 04:48 ETA 2h30] hai2305 eddm s1: κ=0.9644 mcc=0.9644 [0h29]
+[8/12 04:51 ETA 1h47] hai2305 eddm s2: κ=0.9641 mcc=0.9641 [0h28]
+[9/12 05:18 ETA 1h20] hai2305 eddm s3: κ=0.9614 mcc=0.9614 [0h28]
+[10/12 05:54 ETA 0h55] hai2305 ph s1: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+[11/12 06:26 ETA 0h28] hai2305 ph s2: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+[12/12 06:56 ETA 0h00] hai2305 ph s3: FALHOU: java.lang.java.lang.OutOfMemoryError: java.lang.OutOfMemoryError: Java heap space
+
+fim: 5 ok, 7 falhas, 5h39

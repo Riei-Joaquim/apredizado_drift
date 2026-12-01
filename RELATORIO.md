@@ -2,7 +2,7 @@
 
 **Artigo:** Ahmadi-Assalemi et al., *Adaptive learning anomaly detection and classification model for cyber and physical threats in industrial control systems*, IET Cyber-Physical Systems: Theory & Applications, 2025, [doi:10.1049/cps2.70004](https://doi.org/10.1049/cps2.70004).
 
-**Data:** 18/11/2026. **Código e plano:** [PLANO_REPLICACAO.md](PLANO_REPLICACAO.md) (decisões, riscos R1–R12 e resultados por fase). **Tabelas e figuras:** [notebooks/02_tables.ipynb](notebooks/02_tables.ipynb), [notebooks/03_figures.ipynb](notebooks/03_figures.ipynb), [results/tables/](results/tables/) e [results/figures/](results/figures/).
+**Data:** 18/11/2026 (E8, baselines triviais, em 19/11/2026). **Código e plano:** [PLANO_REPLICACAO.md](PLANO_REPLICACAO.md) (decisões, riscos R1–R12 e resultados por fase). **Tabelas e figuras:** [notebooks/02_tables.ipynb](notebooks/02_tables.ipynb), [notebooks/03_figures.ipynb](notebooks/03_figures.ipynb), [results/tables/](results/tables/) e [results/figures/](results/figures/).
 
 ## Resumo
 
@@ -26,6 +26,8 @@ Duas outras afirmações replicam só em parte:
 - **E5:** o `stream_to_offline` custa +15 % no RS_ARF e até +165 % no DDM_NB. O artigo diz "sem diferença significativa".
 - **E0:** o KPSS com tendência rejeita a estacionariedade do ultrassônico por pouco (p = 0,033).
 
+> **Ressalva sobre o que esses números medem (E8).** O classificador trivial `NoChange`, que só repete o último rótulo visto, sem olhar nenhum atributo, **supera todos os learners do A-ADC nos três datasets**: κ 0,99996 no aNomalies, 0,9772 no WDT e 0,9978 no HAI. Os rótulos vêm em blocos longos e, na avaliação prequencial, cada rótulo verdadeiro fica disponível logo após a previsão. No aNomalies o efeito é extremo, porque cada artefato tem **uma única troca de rótulo**. A replicação é fiel ao artigo, mas os κ ≈ 0,999 refletem a estrutura dos streams, e não a capacidade de detecção (seção [Baselines triviais](#baselines-triviais-e8)).
+
 ## O que foi replicado e como
 
 O modelo é rebalanceamento online (RebalanceStream), um classificador adaptativo (ARF, HAT ou NB) e detectores de drift (HDDM_A, ADWIN), com avaliação prequencial (*test-then-train*).
@@ -35,7 +37,7 @@ O modelo é rebalanceamento online (RebalanceStream), um classificador adaptativ
 - **Dados:** os 15 artefatos do aNomalies, o WDT (9 206 instâncias, 40 atributos) e o HAI 20.07 (995 400 instâncias, 59 atributos).
 - **Métricas:** κ, MCC e MCCw (que é igual ao MCC no caso binário), e as % de não classificados, incorretos e corretos. Instâncias não classificadas ficam fora da matriz de confusão (convenção do WEKA).
 - **Seeds:** a comparação principal usa a seed 1, que equivale aos defaults do MOA e, portanto, à configuração do artigo. As seeds 2–5 medem a variância.
-- **Volume:** 652 execuções prequenciais.
+- **Volume:** 686 execuções prequenciais (652 da replicação e 34 dos baselines triviais do E8).
 
 ## Resultados
 
@@ -96,7 +98,7 @@ O baseline é um `StackingClassifier` com RF, ExtraTrees, HistGradientBoosting, 
 | FIHTE_ARF_HDDM_A | 0,9999 | 0,999 | 0,9998 | 0,998 | sim |
 | DDM_NB_HDDM_A | 0,9999 | 0,998 | 0,9998 | 0,996 | sim |
 
-A conclusão do artigo se mantém: o A-ADC supera o batch. A diferença está nos artefatos de alta prevalência, onde o batch erra mais: `plastic_bag` com recall 0,966, `bad_conection` e `spoofing`.
+A conclusão do artigo se mantém: o A-ADC supera o batch. A diferença está nos artefatos de alta prevalência, onde o batch erra mais: `plastic_bag` com recall 0,966, `bad_conection` e `spoofing`. Mas a comparação favorece os learners online: o batch é avaliado num holdout estratificado aleatório, e os learners online, num stream com um único bloco de anomalia por artefato. Nessas mesmas condições, o `NoChange` também supera o batch, com F1A 0,99996 (E8).
 
 ![Fig. 14](results/figures/fig14_spear_f1a.png)
 
@@ -117,13 +119,41 @@ A conclusão do artigo se mantém: o A-ADC supera o batch. A diferença está no
 
 ![E3](results/figures/fig_e3_tuning.png)
 
+### Baselines triviais (E8)
+
+O E8 roda dois classificadores triviais do MOA, com a seed 1 e o mesmo pipeline dos outros: o `functions.NoChange`, que prevê o último rótulo visto, e o `functions.MajorityClass`. Tabela completa: [results/tables/e8_trivial_baselines.md](results/tables/e8_trivial_baselines.md).
+
+| classificador | κ aNomalies | FN aNomalies | FP aNomalies | κ WDT | κ HAI |
+|---|---|---|---|---|---|
+| **NoChange** | **0,99996** | **14** | 0 | **0,9772** | **0,9978** |
+| MajorityClass | 0 | 181 525 | 0 | 0 | 0 |
+| RS_TAC_ARF_ADWIN | 0,99990 | 34 | 0 | 0,9607 | 0,9905 |
+| DDM_NB_HDDM_A | 0,99989 | 35 | 0 | 0,9282 | 0,9852 |
+| RS_ARF_HDDM_A | 0,99987 | 43 | 0 | 0,9413 | 0,9827 |
+| FIHTE_ARF_HDDM_A | 0,99987 | 43 | 0 | 0,9413 | 0,9827 |
+| RS_HAT_ADWIN | 0,99883 | 388 | 0 | 0,7461 | — |
+| RS_HAT_P | 0,99744 | 852 | 0 | 0,6559 | — |
+
+**Por que os valores do aNomalies saem ≈ 0,9999:**
+
+- **Cada artefato tem só uma troca de rótulo.** Ele é o arquivo `normal` inteiro (134 224 instâncias, rótulo 0), seguido do arquivo de anomalia inteiro (rótulo 1). Na avaliação prequencial, o learner só precisa perceber essa troca uma vez:
+  - todos os learners têm **0 falsos positivos**;
+  - o RS_ARF erra só as 2 a 4 primeiras instâncias de anomalia de cada artefato.
+  - O `NoChange` erra exatamente 1 instância por artefato, a da troca, e por isso fica com 14 FN no total.
+- **A soma das matrizes repete o mesmo trecho normal 15 vezes.** Os 2 013 345 TN do "overall" são 15 × 134 223 instâncias do mesmo arquivo, cerca de 92 % da matriz. Nesse trecho, todos os learners acertam tudo.
+- **O spoofing é um sinal claro disso.** Ele é rotulado 1 no arquivo inteiro, inclusive onde os valores são iguais ao normal, e mesmo assim todos os learners com ARF ficam com κ 0,9999. O learner está acompanhando o regime, não reconhecendo o ataque.
+
+**WDT e HAI:** também têm rótulos em blocos longos, com 28 e 40 episódios de ataque. O `NoChange` erra só 2 instâncias por episódio, uma na entrada e outra na saída, e ainda assim supera todos os learners.
+
+**Implicação:** κ, MCC e F1 com rótulo imediato não separam esses modelos de um preditor que ignora os atributos. Duas formas de avaliação conseguem separar: as métricas relativas ao `NoChange` (κ_T) e a avaliação com rótulo atrasado. As duas fazem parte da proposta ([PLANO_PROPOSTA.md](PLANO_PROPOSTA.md), L7). O artigo não traz nenhum baseline trivial, e o κ 0,9986 que ele reporta sugere que os seus streams têm a mesma estrutura.
+
 ## Sensibilidade às decisões da replicação
 
 O artigo deixa várias decisões em aberto. Cada decisão que tomamos foi testada com uma variante: o κ "overall" com a seed 1 está em [results/tables/e7_sensitivity.md](results/tables/e7_sensitivity.md).
 
 | Decisão | Variante | Efeito |
 |---|---|---|
-| Setpoints `s5`/`s6`, que vazam o rótulo em 9 artefatos (R4) | E1b, sem `s5..s10` | Nos learners do A-ADC, de 0,9999 para 0,9998: **o 0,999 não vem do vazamento** |
+| Setpoints `s5`/`s6`, que vazam o rótulo em 9 artefatos (R4) | E1b, sem `s5..s10` | Nos learners do A-ADC, de 0,9999 para 0,9998: **o 0,999 não vem do vazamento**, e sim da estrutura em blocos dos streams (E8) |
 | Bits de boias e bombas como atributos nominais (R1) | E7a/E7d, bits como 0/1 numéricos | RS_HAT_P de 0,997 para 0,90; DDM_NB no WDT de 0,928 para 0,900; os learners com ARF mudam até 0,009 (RS_TAC no WDT) |
 | Z-score online (R9/R11) | E7d, sem padronização | **RS_HAT_P colapsa para κ = 0**; os outros não mudam |
 | MOA 2024.07 em vez de 2021.07 (R2) | E7c, MOA 2021.07 real | Idêntico no aNomalies; até 0,003 no WDT (sem aproximar do artigo); muda a direção do tuning do E3 |

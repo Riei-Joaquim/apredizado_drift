@@ -28,7 +28,9 @@ RUNS = RESULTS / "runs"
 # Custo relativo (segundos por instância, medido na Fase 4) para ordenar os jobs do mais longo
 # para o mais curto e estimar a duração.
 COST = {"RS_TAC_ARF_ADWIN": 1 / 800, "RS_ARF_HDDM_A": 1 / 1000, "FIHTE_ARF_HDDM_A": 1 / 1100,
-        "RS_HAT_ADWIN": 1 / 13_000, "RS_HAT_P": 1 / 17_000, "DDM_NB_HDDM_A": 1 / 14_000, "SAMkNN": 1 / 500}
+        "RS_HAT_ADWIN": 1 / 13_000, "RS_HAT_P": 1 / 17_000, "DDM_NB_HDDM_A": 1 / 14_000, "SAMkNN": 1 / 500,
+        "NoChange": 1 / 20_000, "MajorityClass": 1 / 20_000,
+        **{k: 1 / 500 for k in L.PROPOSAL_VARIANTS}}  # ARF ~500 inst/s no HAI (proposta, L9)
 
 
 @dataclass
@@ -43,15 +45,22 @@ class Job:
     moa: str = ""
     """Versão alternativa do MOA (ex.: ``"2021.07"``, E7c); vazio = MOA do CapyMOA."""
     moa_jar: str = ""
+    runs_dir: str = ""
+    """Pasta dos runs; vazio = ``results/runs`` (replicação). A proposta usa ``results/proposta/runs``."""
+    opts: dict = field(default_factory=dict)
+    """Opções do prequencial (proposta): ``drift_log_every``, ``memory_every``, ``label_delay``."""
 
     @property
-    def key(self) -> tuple[str, str, int, str]:
-        return (self.dataset, self.cli, self.seed, self.moa)
+    def key(self) -> tuple:
+        return (self.dataset, self.cli, self.seed, self.moa, self.runs_dir, self.opts.get("label_delay", 0))
 
     @property
     def stem(self) -> Path:
         suffix = f"__moa{self.moa}" if self.moa else ""
-        return RUNS / self.dataset / f"{self.label}__s{self.seed}{suffix}"
+        if self.opts.get("label_delay"):
+            suffix += f"__d{self.opts['label_delay']}"
+        base = ds.ROOT / self.runs_dir if self.runs_dir else RUNS
+        return base / self.dataset / f"{self.label}__s{self.seed}{suffix}"
 
     @property
     def done(self) -> bool:
@@ -76,8 +85,29 @@ def _datasets(patterns: list[str]) -> list[str]:
 
 
 def _learners(spec, groups: dict) -> list[tuple[str, str]]:
-    names = groups[spec] if isinstance(spec, str) else spec
-    return [(n, L.LEARNERS[n]) for n in names]
+    """Um grupo, ou uma lista que mistura nomes e grupos (ex.: ``[orig, none, selected]``)."""
+    items = [spec] if isinstance(spec, str) else spec
+    names: list[str] = []
+    for item in items:
+        for n in (groups[item] if item in groups else [item]):
+            if n not in names:
+                names.append(n)
+    known = {**L.LEARNERS, **L.BASELINES, **L.PROPOSAL_VARIANTS}
+    return [(n, known[n]) for n in names]
+
+
+def _instrument(cfg: dict, dataset: str) -> dict:
+    """Opções de instrumentação do config (proposta); ``memory_every`` pode variar por dataset."""
+    ins = cfg.get("instrument", {})
+    out = {}
+    if ins.get("drift_log_every"):
+        out["drift_log_every"] = int(ins["drift_log_every"])
+    mem = ins.get("memory_every")
+    if isinstance(mem, dict):
+        mem = mem.get(dataset, mem.get("default"))
+    if mem:
+        out["memory_every"] = int(mem)
+    return out
 
 
 def _e3_learners(exp: dict) -> list[tuple[str, str]]:
@@ -104,6 +134,10 @@ def expand(cfg: dict, only: list[str] | None = None) -> list[Job]:
         seeds = exp.get("seeds", cfg["seeds"])
         moa = str(exp.get("moa", ""))
         moa_jar = str(ds.ROOT / cfg["moa_jars"][moa]) if moa else ""
+        delays = exp.get("label_delay", [0])
+        # por experimento: pasta própria e instrumentação desligada (passe de custo da proposta)
+        runs_dir = exp.get("runs_dir", cfg.get("runs_dir", ""))
+        instrument = exp.get("instrument", True)
         for dataset in _datasets(exp["datasets"]):
             n = manifest[dataset]["instances"]
             for label, cli in learners:
@@ -111,11 +145,14 @@ def expand(cfg: dict, only: list[str] | None = None) -> list[Job]:
                 job_seeds = [1] if base in cfg.get("deterministic", []) else seeds
                 scale = int(label.rsplit("_s", 1)[1]) / 100 if label.startswith("RS_ARF_HDDM_A_m") else 1.0
                 for seed in job_seeds:
-                    job = Job(dataset, label, cli, seed, cost=n * COST.get(base, 1 / 1000) * scale,
-                              moa=moa, moa_jar=moa_jar)
-                    job = jobs.setdefault(job.key, job)
-                    if exp_id not in job.experiments:
-                        job.experiments.append(exp_id)
+                    for delay in delays:
+                        opts = {**(_instrument(cfg, dataset) if instrument else {}),
+                                **({"label_delay": int(delay)} if delay else {})}
+                        job = Job(dataset, label, cli, seed, cost=n * COST.get(base, 1 / 1000) * scale,
+                                  moa=moa, moa_jar=moa_jar, runs_dir=runs_dir, opts=opts)
+                        job = jobs.setdefault(job.key, job)
+                        if exp_id not in job.experiments:
+                            job.experiments.append(exp_id)
     return sorted(jobs.values(), key=lambda j: -j.cost)
 
 
@@ -133,7 +170,7 @@ def run_job(job: Job) -> dict:
     try:
         if not sizeof_agent_active():  # sem ele o limite -m das árvores não vale (moa_runtime)
             raise RuntimeError("agente SizeOf inativo: o limite de memória das árvores não seria aplicado")
-        r = prequential(job.dataset, job.cli, seed=job.seed)
+        r = prequential(job.dataset, job.cli, seed=job.seed, **job.opts)
     except Exception:
         err = traceback.format_exc()
         (job.stem.parent / f"{job.stem.name}.failed.txt").write_text(err, encoding="utf-8")
@@ -144,7 +181,7 @@ def run_job(job: Job) -> dict:
         if old.exists():
             os.replace(old, job.stem.parent / f"{job.stem.name}.noagent{ext}")
     tmp = job.stem.parent / f"{job.stem.name}.tmp.npz"
-    np.savez_compressed(tmp, y_true=r.y_true, y_pred=r.y_pred)
+    np.savez_compressed(tmp, **r.arrays())  # rótulos e previsões; na proposta, também eventos e memória
     os.replace(tmp, job.stem.with_suffix(".npz"))
     rec = r.to_record()
     rec.update({"label": job.label, "experiments": job.experiments, "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),

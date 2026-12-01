@@ -1,0 +1,2 @@
+34 jobs, 1 já concluídos, 33 a rodar; custo estimado 4h02 de CPU, ~1h00 com 4 workers
+   por experimento: {'F3_ref_hai': 6, 'F3_arf_only': 2, 'F3_baselines': 6, 'F3_ref_wdt': 19}

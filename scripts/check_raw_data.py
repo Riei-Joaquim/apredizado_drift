@@ -10,6 +10,9 @@ Como montar cada stream foi deduzido nesta verificação (o artigo não descreve
   (2022, UTF-8 e vírgula) é de uma versão posterior do dataset e fica de fora.
 - HAI 20.07: train1, test1, train2 e test2 em ordem temporal = 995 400 linhas
   (o artigo diz 999 000) e 1,84 % de ataques (o artigo diz 1,83 %).
+- HAI 23.05 (proposta): os 6 arquivos em ordem temporal = 1 180 800 linhas, 86 atributos e 52
+  ataques. Os rótulos dos testes são alinhados por posição (timestamps do label-test2 truncados
+  ao minuto) e conferidos contra os inícios e fins dos summary_label*.txt.
 
 Uso:  uv run python scripts/check_raw_data.py [--write-checksums]
 """
@@ -17,9 +20,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +109,49 @@ def hai() -> None:
     check(abs(prev - 1.83) < 0.01, f"ataques = {prev:.3f}%")
 
 
+def hai2305() -> None:
+    """Proposta (Q2). Referência: hai_dataset_technical_details.pdf v4.0, p. 1 e 30-32."""
+    print("== HAI 23.05 (documentação: 86 tags, 4 treinos normais + 2 testes, 52 ataques = 14 + 38)")
+    root = RAW / "hai" / "hai-23.05"
+    files = ["hai-train1", "hai-test1", "hai-train2", "hai-test2", "hai-train3", "hai-train4"]
+    frames, labels = [], {}
+    for name in files:
+        p = root / f"{name}.csv"
+        used_files.append(p)
+        frames.append(pd.read_csv(p))
+    for name in ("label-test1", "label-test2"):
+        p = root / f"{name}.csv"
+        used_files.append(p)
+        labels[name] = pd.read_csv(p)
+    df = pd.concat(frames, ignore_index=True)
+    t = pd.to_datetime(df["timestamp"])
+    feats = [c for c in df.columns if c != "timestamp"]
+    check(t.is_monotonic_increasing and not t.duplicated().any(),
+          "ordem temporal estrita train1 < test1 < train2 < test2 < train3 < train4")
+    check((t.diff().dt.total_seconds().dropna() >= 1).all(), "amostragem de 1 s (lacunas só entre arquivos)")
+    check(len(feats) == 86, f"atributos = {len(feats)}")
+    check(len(df) == 1_180_800, f"linhas = {len(df)}")
+    # O label-test2.csv tem timestamps truncados ao minuto (ex.: "2022-08-17 0:00"): o alinhamento é
+    # por posição, conferido pelo minuto de cada linha e pelos inícios e fins oficiais, ao segundo.
+    blocks, anomalies = 0, 0
+    for test, lab, summ in (("hai-test1", "label-test1", "summary_label1"), ("hai-test2", "label-test2", "summary_label2")):
+        data = frames[files.index(test)]
+        td, tl = pd.to_datetime(data["timestamp"]), pd.to_datetime(labels[lab]["timestamp"])
+        same = len(td) == len(tl) and (td.dt.floor("min").values == tl.dt.floor("min").values).all()
+        check(same, f"{lab}: um rótulo por linha do {test}, no mesmo minuto (alinhamento por posição)")
+        y = labels[lab]["label"].to_numpy()
+        d = np.diff(np.r_[0, y, 0])
+        got = [(str(td.iloc[s]), str(td.iloc[e - 1])) for s, e in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1))]
+        p = root / f"{summ}.txt"
+        used_files.append(p)
+        official = re.findall(r"\[\s*\d+\]\s+(\S+ \S+)\s+(\S+ \S+)", p.read_text(encoding="utf-8", errors="replace"))
+        check(got == official, f"{lab}: os {len(got)} ataques começam e terminam no segundo listado no {p.name}")
+        blocks += len(got)
+        anomalies += int(y.sum())
+    check(blocks == 52, f"blocos de ataque = {blocks} (documentação: 52; o summary_label2.txt diz 40, mas lista 38)")
+    check(anomalies == 11_384, f"instâncias de ataque = {anomalies} ({100 * anomalies / len(df):.2f}% do stream)")
+
+
 def sha256(p: Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as fh:
@@ -120,14 +168,20 @@ def main() -> int:
     anomalies()
     wdt()
     hai()
+    hai2305()
 
     lines = [f"{sha256(p)}  {p.relative_to(ROOT).as_posix()}" for p in used_files]
     if args.write_checksums:
         CHECKSUMS.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"\n{len(lines)} checksums gravados em {CHECKSUMS.relative_to(ROOT)}")
     elif CHECKSUMS.exists():
-        expected = set(CHECKSUMS.read_text(encoding="utf-8").splitlines())
-        check(set(lines) == expected, f"SHA-256 dos {len(lines)} arquivos brutos conferem com {CHECKSUMS.name}")
+        expected = dict(reversed(l.split("  ", 1)) for l in CHECKSUMS.read_text(encoding="utf-8").splitlines() if l)
+        got = dict(reversed(l.split("  ", 1)) for l in lines)
+        known = [f for f in got if f in expected]
+        new = [f for f in got if f not in expected]
+        check(all(got[f] == expected[f] for f in known), f"SHA-256 dos {len(known)} arquivos já registrados conferem")
+        check(not new, f"{len(new)} arquivo(s) sem checksum registrado"
+              + (f" (rode com --write-checksums): {', '.join(Path(f).name for f in new)}" if new else ""))
 
     print(f"\n{'TUDO OK' if not failures else f'{len(failures)} FALHA(S)'}")
     return 1 if failures else 0

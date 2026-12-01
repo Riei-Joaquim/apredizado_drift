@@ -1,0 +1,22 @@
+MOA 2024.07.2-SNAPSHOT | agente SizeOf ativo: True
+
+== B. warning antes do drift (WDT, seed 1)
+  orig         warnings=891 drifts=891 drifts com warning antes=794/891 defasagem 0=0 >0=794 (mediana 423.0)
+  hddm_a_warn  warnings=939 drifts=877 drifts com warning antes=738/877 defasagem 0=0 >0=738 (mediana 364.0)
+
+== C. custo do registro de eventos (WDT, orig, seed 1)
+  k=   — cpu=  20.1s idêntico à replicação=True
+  k=   — cpu=  19.3s idêntico à replicação=True
+  k=   1 cpu=  27.3s idêntico à replicação=True eventos=1782 ambíguos=0
+  k=  10 cpu=  19.8s idêntico à replicação=True eventos=1782 ambíguos=0
+  k= 100 cpu=  18.2s idêntico à replicação=True eventos=1752 ambíguos=30
+  k=   — cpu=  17.8s idêntico à replicação=True
+  offset=-1 | k=1: last*On bate com a consulta=True | k=10 igual a k=1: True (ambíguos 0) | k=100 igual a k=1: False (ambíguos 30)
+  overhead: k=1: +47.2%, k=10: +6.5%, k=100: -1.9%
+
+== D. custo do measureByteSize (HAI 20.07, orig, seed 1)
+    25000 inst: ARF     2.6 MB em  0.23s | RebalanceStream inteiro    90.6 MB em  2.01s | heap    396 MB | treino     22s CPU
+    50000 inst: ARF     2.6 MB em  0.05s | RebalanceStream inteiro   178.6 MB em  3.69s | heap    347 MB | treino     50s CPU
+   100000 inst: ARF     2.6 MB em  0.07s | RebalanceStream inteiro   354.4 MB em  8.38s | heap   1371 MB | treino    103s CPU
+
+-> results\proposta\fase0.json

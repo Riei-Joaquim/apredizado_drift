@@ -1,0 +1,15 @@
+alarm_rule,variant,detected,delay,alarms_after_splice,false_alarms_per_1000,normal_alarms_per_1000
+any,adwin,0.0,6.0,0.0,0.0,0.0
+any,eddm,0.0,,0.0,0.0,0.0
+any,hddm_a_warn,0.0,3.0,0.0,0.0,0.0
+any,hddm_w,0.0,,0.0,0.0,0.0
+any,none,0.0,,0.0,0.0,0.0
+any,orig,0.0,3.0,0.0,0.0,0.0
+any,ph,0.0,,0.0,0.0,0.0
+k5_w10,adwin,0.0,12.0,0.0,0.0,0.0
+k5_w10,eddm,0.0,,0.0,0.0,0.0
+k5_w10,hddm_a_warn,0.0,3.0,0.0,0.0,0.0
+k5_w10,hddm_w,0.0,,0.0,0.0,0.0
+k5_w10,none,0.0,,0.0,0.0,0.0
+k5_w10,orig,0.0,3.0,0.0,0.0,0.0
+k5_w10,ph,0.0,,0.0,0.0,0.0

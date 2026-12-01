@@ -33,6 +33,10 @@ _BIT = ["0", "1"]
 WDT_FILES = ["phy_norm", "phy_att_1", "phy_att_2", "phy_att_3"]  # sem o phy_att_4 (versão de 2022)
 HAI_FILES = ["train1", "test1", "train2", "test2"]  # ordem temporal
 HAI_DROP = ["time", "attack", "attack_P1", "attack_P2", "attack_P3"]
+# HAI 23.05 (proposta, Q2): os 6 arquivos em ordem de timestamp. Os rótulos dos testes vêm
+# em label-test{1,2}.csv; os treinos são o "Normal Dataset" da documentação (rótulo 0).
+HAI2305_FILES = ["hai-train1", "hai-test1", "hai-train2", "hai-test2", "hai-train3", "hai-train4"]
+HAI2305_LABELS = {"hai-test1": "label-test1", "hai-test2": "label-test2"}
 
 
 @dataclass
@@ -233,6 +237,41 @@ def load_hai() -> StreamData:
     return StreamData("hai", X, y, {}, df["_src"].to_numpy(dtype=object), t.to_numpy())
 
 
+def load_hai2305() -> StreamData:
+    """HAI 23.05: os 6 arquivos em ordem de timestamp (1 180 800 linhas, 86 atributos, 52 ataques).
+
+    Ordem: train1, test1, train2, test2, train3, train4 (sem sobreposição; amostragem de 1 s).
+    Os rótulos dos testes são alinhados **por posição**: o ``label-test2.csv`` tem os timestamps
+    truncados ao minuto (ex.: ``2022-08-17 0:00``), então a junção exata é impossível. O
+    alinhamento é conferido linha a linha pelo minuto e foi validado na Fase 1 da proposta: os
+    52 inícios e fins de ataque batem ao segundo com os ``summary_label*.txt`` oficiais.
+    Os treinos recebem 0. Os 86 atributos ficam todos numéricos, inclusive os 20 constantes e os
+    booleanos, como no HAI 20.07 (o "mesmo modelo" do Q2).
+    """
+    root = RAW / "hai" / "hai-23.05"
+    frames = []
+    for name in HAI2305_FILES:
+        df = pd.read_csv(root / f"{name}.csv")
+        if name in HAI2305_LABELS:
+            lab = pd.read_csv(root / f"{HAI2305_LABELS[name]}.csv")
+            same_minute = len(lab) == len(df) and (
+                pd.to_datetime(lab["timestamp"]).dt.floor("min").to_numpy()
+                == pd.to_datetime(df["timestamp"]).dt.floor("min").to_numpy()).all()
+            if not same_minute:
+                raise ValueError(f"HAI 23.05: rótulos de {name} não se alinham por posição com os dados")
+            df["label"] = lab["label"].to_numpy()
+        else:
+            df["label"] = 0
+        frames.append(df.assign(_src=name))
+    df = pd.concat(frames, ignore_index=True)
+    t = pd.to_datetime(df["timestamp"])
+    if not (t.is_monotonic_increasing and not t.duplicated().any()):
+        raise ValueError("HAI 23.05: arquivos fora de ordem temporal")
+    y = df["label"].astype(np.int8).to_numpy()
+    X = df.drop(columns=["timestamp", "label", "_src"]).astype(float)
+    return StreamData("hai2305", X, y, {}, df["_src"].to_numpy(dtype=object), t.to_numpy())
+
+
 # =========================================================================== variantes
 SETPOINTS = ["s5", "s6", "s7", "s8", "s9", "s10"]
 
@@ -279,6 +318,8 @@ def load(name: str) -> StreamData:
         sd = load_wdt()
     elif base == "hai":
         sd = load_hai()
+    elif base == "hai2305":
+        sd = load_hai2305()
     elif base.startswith("anomalies_"):
         sd = load_anomalies(base.removeprefix("anomalies_"), difflabel="difflabel" in parts)
     else:
@@ -293,7 +334,7 @@ def load(name: str) -> StreamData:
     return sd
 
 
-ALL_STREAMS = [f"anomalies_{a}" for a in ANOMALIES_ARTEFACTS] + ["wdt", "hai"]
+ALL_STREAMS = [f"anomalies_{a}" for a in ANOMALIES_ARTEFACTS] + ["wdt", "hai", "hai2305"]
 # Variantes usadas nos experimentos E1b e E7 (veja configs/experiments.yaml).
 E7_ANOMALIES = ["hits_1", "plastic_bag", "second_blocked"]
 VARIANT_STREAMS = (

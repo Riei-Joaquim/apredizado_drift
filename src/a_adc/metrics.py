@@ -115,6 +115,54 @@ def summarize(cm: np.ndarray, unclassified: np.ndarray, convention: str = "weka"
     return out
 
 
+def trivial_correct(y_true: np.ndarray, n_classes: int = 2) -> tuple[np.ndarray, np.ndarray]:
+    """Acertos por instância dos dois classificadores triviais de referência (proposta, Q1/Q2).
+
+    Seguem o ``BasicClassificationPerformanceEvaluator`` do MOA, para que o Kappa-M e o
+    Kappa-Temporal saiam iguais aos dele:
+
+    - **majoritário**: a classe mais frequente *contando a instância atual*, com empate para o
+      menor índice;
+    - **no-change**: o rótulo verdadeiro da instância anterior; a primeira é comparada com a classe 0.
+    """
+    y = np.asarray(y_true, dtype=np.int64)
+    counts = np.cumsum(np.eye(n_classes, dtype=np.int64)[y], axis=0)
+    majority = counts.argmax(axis=1)  # argmax devolve o primeiro máximo = menor índice
+    previous = np.r_[0, y[:-1]]
+    return majority == y, previous == y
+
+
+def _kappa_vs(correct: np.ndarray, baseline: np.ndarray) -> float:
+    if len(correct) == 0:
+        return float("nan")
+    p0, pb = correct.mean(), baseline.mean()
+    return float((p0 - pb) / (1 - pb)) if pb != 1 else float("nan")
+
+
+def temporal_kappas(y_true: np.ndarray, y_pred: np.ndarray, convention: str = "weka") -> dict[str, float]:
+    """Kappa-M (contra o classificador majoritário) e Kappa-Temporal (contra o no-change).
+
+    κ_x = (p₀ − p_x) / (1 − p_x), com p₀ a acurácia do modelo e p_x a do classificador trivial
+    (Žliobaitė et al., TKDE 2015; Bifet et al., para o Kappa-M). Os triviais sempre veem a
+    sequência inteira de rótulos. Convenções para o não classificado (−1), como em
+    :func:`apply_convention`: ``"weka"`` tira essas instâncias das três acurácias; ``"moa"`` conta
+    como classe 0 (é o que o MOA faz, e o teste compara com ele).
+    """
+    y_true = np.asarray(y_true, dtype=np.int64)
+    y_pred = np.asarray(y_pred, dtype=np.int64)
+    maj, nc = trivial_correct(y_true)
+    if convention == "moa":
+        correct, mask = np.where(y_pred < 0, 0, y_pred) == y_true, np.ones(len(y_true), bool)
+    elif convention == "weka":
+        mask = y_pred >= 0
+        correct = y_pred == y_true
+    else:
+        raise ValueError(f"convenção desconhecida: {convention}")
+    return {"kappa_m": _kappa_vs(correct[mask], maj[mask]), "kappa_t": _kappa_vs(correct[mask], nc[mask]),
+            "acc_majority": float(maj[mask].mean()) if mask.any() else float("nan"),
+            "acc_nochange": float(nc[mask].mean()) if mask.any() else float("nan")}
+
+
 def aggregate(results: Sequence[tuple[np.ndarray, np.ndarray]], mode: str = "sum",
               convention: str = "weka") -> dict[str, float]:
     """Agregação "overall" de vários streams (Tabelas 4 e 5 do aNomalies).

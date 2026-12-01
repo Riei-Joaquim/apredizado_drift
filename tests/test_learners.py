@@ -78,3 +78,14 @@ def test_e3_flags_are_applied():
     cli = L.cli_of(clf)
     for flag in ("-s 10", "-m 30", "-u", "-q"):
         assert flag in cli
+
+
+def test_rs_arf_reproduces_table2_and_variants():
+    """Proposta: rs_arf() é a string da Tabela 2; as variantes trocam só o detector."""
+    assert L.rs_arf() == L.TABLE2["RS_ARF_HDDM_A"]
+    assert L.rs_arf(None).endswith("-x HDDM_A_Test -p HDDM_A_Test -u)")
+    assert L.rs_arf("ADWINChangeDetector").endswith("-x ADWINChangeDetector -p ADWINChangeDetector)")
+    assert "-p (HDDM_A_Test -d 0.005)" in L.PROPOSAL_VARIANTS["hddm_a_warn"]
+    assert L.PROPOSAL_VARIANTS["arf_only"].startswith("meta.AdaptiveRandomForest ")
+    base = L.TABLE2["RS_ARF_HDDM_A"].split(" -x ")[0]
+    assert all(v.split(" -x ")[0] == base for k, v in L.PROPOSAL_VARIANTS.items() if k != "arf_only")

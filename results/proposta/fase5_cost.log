@@ -1,0 +1,18 @@
+14 jobs, 0 já concluídos, 14 a rodar; custo estimado 3h54 de CPU, ~3h54 com 1 workers
+   por experimento: {'F5_cost': 14}
+[1/14 06:35 ETA 1h51] hai orig s1: κ=0.9827 mcc=0.9827 [0h18]
+[2/14 06:54 ETA 1h35] hai none s1: κ=0.9791 mcc=0.9791 [0h19]
+[3/14 07:09 ETA 1h10] hai adwin s1: κ=0.9814 mcc=0.9814 [0h14]
+[4/14 07:30 ETA 0h55] hai hddm_w s1: κ=0.9811 mcc=0.9811 [0h20]
+[5/14 07:49 ETA 0h38] hai ph s1: κ=0.9800 mcc=0.9800 [0h19]
+[6/14 08:04 ETA 0h18] hai eddm s1: κ=0.9822 mcc=0.9822 [0h14]
+[7/14 08:22 ETA 0h01] hai hddm_a_warn s1: κ=0.9828 mcc=0.9828 [0h18]
+[8/14 08:23 ETA 0h00] wdt orig s1: κ=0.9413 mcc=0.9413 [0h00]
+[9/14 08:23 ETA 0h00] wdt none s1: κ=0.9286 mcc=0.9286 [0h00]
+[10/14 08:23 ETA 0h00] wdt adwin s1: κ=0.9400 mcc=0.9400 [0h00]
+[11/14 08:24 ETA 0h00] wdt hddm_w s1: κ=0.9307 mcc=0.9307 [0h00]
+[12/14 08:24 ETA 0h00] wdt ph s1: κ=0.9308 mcc=0.9308 [0h00]
+[13/14 08:25 ETA 0h00] wdt eddm s1: κ=0.9366 mcc=0.9366 [0h00]
+[14/14 08:25 ETA 0h00] wdt hddm_a_warn s1: κ=0.9405 mcc=0.9405 [0h00]
+
+fim: 14 ok, 0 falhas, 2h08

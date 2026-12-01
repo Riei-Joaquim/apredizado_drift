@@ -1,0 +1,12 @@
+14 jobs, 6 já concluídos, 8 a rodar; custo estimado 4h25 de CPU, ~1h28 com 3 workers
+   por experimento: {'F5_hai': 6, 'F5_transfer': 4}
+[1/8 23:53 ETA 4h12] hai eddm s1: κ=0.9822 mcc=0.9822 [0h35]
+[2/8 23:54 ETA 1h50] hai eddm s3: κ=0.9823 mcc=0.9823 [0h36]
+[3/8 23:54 ETA 1h01] hai eddm s2: κ=0.9827 mcc=0.9827 [0h36]
+[4/8 00:44 ETA 1h26] hai ph s1: κ=0.9800 mcc=0.9800 [0h49]
+[5/8 00:45 ETA 0h52] hai ph s3: κ=0.9790 mcc=0.9790 [0h50]
+[6/8 00:46 ETA 0h29] hai ph s2: κ=0.9803 mcc=0.9803 [0h51]
+[7/8 01:03 ETA 0h15] hai adwin s1: κ=0.9814 mcc=0.9814 [0h19]
+[8/8 01:16 ETA 0h00] hai hddm_w s1: κ=0.9811 mcc=0.9811 [0h30]
+
+fim: 8 ok, 0 falhas, 1h58

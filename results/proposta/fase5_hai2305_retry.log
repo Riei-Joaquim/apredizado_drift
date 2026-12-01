@@ -1,0 +1,11 @@
+12 jobs, 5 já concluídos, 7 a rodar; custo estimado 4h35 de CPU, ~4h35 com 1 workers
+   por experimento: {'F5_hai2305': 7}
+[1/7 00:50 ETA 5h15] hai2305 orig s3: κ=0.9520 mcc=0.9521 [0h51]
+[2/7 01:43 ETA 4h23] hai2305 none s1: κ=0.9551 mcc=0.9551 [0h51]
+[3/7 02:36 ETA 3h31] hai2305 none s2: κ=0.9582 mcc=0.9582 [0h51]
+[4/7 03:35 ETA 2h43] hai2305 none s3: κ=0.9465 mcc=0.9465 [0h57]
+[5/7 04:28 ETA 1h47] hai2305 ph s1: κ=0.9560 mcc=0.9560 [0h51]
+[6/7 05:21 ETA 0h53] hai2305 ph s2: κ=0.9597 mcc=0.9597 [0h52]
+[7/7 06:16 ETA 0h00] hai2305 ph s3: κ=0.9508 mcc=0.9508 [0h53]
+
+fim: 7 ok, 0 falhas, 6h18

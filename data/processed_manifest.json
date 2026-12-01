@@ -169,6 +169,16 @@
     "missing_after_imputation": 0,
     "arff_sha256": "0bc39be937fe6602ba763f4ab8f1bc3fe8e2f0c9d0060867b7fa03369929fce3"
   },
+  "hai2305": {
+    "instances": 1180800,
+    "attributes": 86,
+    "nominal_attributes": 0,
+    "anomalies": 11384,
+    "prevalence_pct": 0.9641,
+    "missing_before_imputation": 0,
+    "missing_after_imputation": 0,
+    "arff_sha256": "f605cae1c4bb6e5583463e78c2b51449dde0b0aba4563d7304419730b9d80901"
+  },
   "anomalies_normal@nosetpoints": {
     "instances": 134224,
     "attributes": 8,

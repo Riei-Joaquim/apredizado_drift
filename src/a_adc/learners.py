@@ -62,6 +62,48 @@ def rs_arf_hddm_a(m: int = 60, s: int = 100, disable_drift: bool = False,
     )
 
 
+# ------------------------------------------------------------------ proposta (PLANO_PROPOSTA.md)
+ARF_TREE = "ARFHoeffdingTree -e 200000 -g 50 -c 0.01 -z"
+DETECTORS: dict[str, str] = {
+    "hddm_a": "HDDM_A_Test",
+    "adwin": "ADWINChangeDetector",
+    "hddm_w": "HDDM_W_Test",
+    "ph": "PageHinkleyDM",
+    "eddm": "EDDM",
+}
+"""Detectores da proposta, com os parâmetros padrão do MOA (decisão D7)."""
+
+
+def rs_arf(detector: str | None = "HDDM_A_Test", warning: str | None = None, rebalance: bool = True) -> str:
+    """CLI do RS_ARF da Tabela 2 com outro detector de drift.
+
+    ``detector``: CLI do detector de drift (``-x``); ``None`` desliga a detecção (``-u``, que
+    também desliga o warning). ``warning``: CLI do detector de warning (``-p``); ``None`` usa o
+    mesmo do drift, como a Tabela 2 faz com o HDDM_A (L3). ``rebalance=False`` tira o
+    RebalanceStream (variante ``arf_only``, L2). ``rs_arf()`` é a string da Tabela 2.
+    """
+    def opt(cli: str) -> str:
+        return cli if " " not in cli else f"({cli})"
+
+    if detector is None:
+        det = "-x HDDM_A_Test -p HDDM_A_Test -u"
+    else:
+        det = f"-x {opt(detector)} -p {opt(warning or detector)}"
+    arf = f"meta.AdaptiveRandomForest -l ({ARF_TREE}) {det}"
+    return f"meta.imbalanced.RebalanceStream -l ({arf})" if rebalance else arf
+
+
+PROPOSAL_VARIANTS: dict[str, str] = {
+    "orig": rs_arf(),
+    "none": rs_arf(None),
+    **{k: rs_arf(v) for k, v in DETECTORS.items() if k != "hddm_a"},
+    "hddm_a_warn": rs_arf("HDDM_A_Test", warning="HDDM_A_Test -d 0.005"),
+    "arf_only": rs_arf(rebalance=False),
+}
+"""As variantes do desenho experimental da proposta (tabela "Variantes" do plano)."""
+BASELINES: dict[str, str] = {"NoChange": "functions.NoChange", "MajorityClass": "functions.MajorityClass"}
+
+
 @dataclass(frozen=True)
 class LearnerSpec:
     name: str

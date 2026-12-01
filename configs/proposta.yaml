@@ -1,0 +1,93 @@
+# Proposta: o papel do detector de drift no A-ADC (PLANO_PROPOSTA.md, Fases 3-6).
+# Execução, uma fase por vez:
+#   uv run python scripts/run_experiments.py --config configs/proposta.yaml --only F3_ref_wdt F3_ref_hai ...
+# Os runs vão para results/proposta/runs/<dataset>/<variante>__s<seed>[__d<atraso>].{npz,json};
+# o .npz traz também os eventos de drift por árvore (ev_*) e as amostras de memória (mem_*).
+# As variantes (orig, none, adwin, ...) estão em a_adc.learners.PROPOSAL_VARIANTS.
+
+runs_dir: results/proposta/runs
+seeds: [1, 2, 3]
+deterministic: [NoChange, MajorityClass]
+workers: 4
+jvm_args: "-Xmx2500m -Xss10M"   # HAI 23.05: estourou com 2500m e com 4g (Fase 5); rodar com --jvm-args "-Xmx7g -Xss10M" --workers 1
+
+# Fase 0: registro a cada 10 instâncias (exato, +6,5 % de CPU); memória a cada 500 (WDT) e
+# 10 000 (HAI) instâncias.
+instrument:
+  drift_log_every: 10
+  memory_every: {wdt: 500, default: 10000}
+
+learner_groups:
+  base: [orig, none]
+  alternatives: [adwin, hddm_w, ph, eddm]
+  exploration: [orig, none, adwin, hddm_w, ph, eddm, hddm_a_warn]   # hddm_a_warn: decisão D2
+  baselines: [NoChange, MajorityClass]
+  # Os 2 melhores da Exploração, pela regra fixada no plano (maior MCC médio; empate a menos de
+  # 0,005 -> o mais e o menos sensível). Fase 4: amplitude 0,0049 < 0,005 -> diversidade
+  # (results/proposta/fase4/selection.json).
+  selected: [eddm, ph]
+
+experiments:
+  # ---- Fase 3: Referência instrumentada
+  F3_ref_wdt:
+    description: "orig e none no WDT, seeds 1-10 (decisão D1)"
+    datasets: [wdt]
+    learners: base
+    seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  F3_ref_hai:
+    description: "orig e none no HAI 20.07, seeds 1-3"
+    datasets: [hai]
+    learners: base
+  F3_arf_only:
+    description: "L2: sem o RebalanceStream as previsões são idênticas?"
+    datasets: [wdt, hai]
+    learners: [arf_only]
+    seeds: [1]
+  F3_baselines:
+    description: "NoChange e MajorityClass: referência do Kappa-T e do Kappa-M"
+    datasets: [wdt, hai, hai2305]
+    learners: baselines
+  # ---- Fase 4: Exploração no WDT
+  F4_explore:
+    description: "4 detectores alternativos e o hddm_a_warn, seeds 1-10 (orig e none vêm da F3)"
+    datasets: [wdt]
+    learners: exploration
+    seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  F4_explore_anomalies:
+    description: "D5 rejeitada pela equipe: as 7 configurações e os baselines nos 15 artefatos do aNomalies, seeds 1-3"
+    datasets: ["anomalies_*"]
+    learners: [exploration, baselines]
+    seeds: [1, 2, 3]
+  # ---- Fase 5: Confirmação
+  F5_hai:
+    description: "os 2 selecionados no HAI 20.07, seeds 1-3 (orig e none vêm da F3)"
+    datasets: [hai]
+    learners: [orig, none, selected]
+  F5_pilot_hai2305:
+    description: "risco P3: piloto no HAI 23.05 com o none (pior caso de memória), seed 1, antes da grade"
+    datasets: [hai2305]
+    learners: [none]
+    seeds: [1]
+  F5_hai2305:
+    description: "orig, none e os 2 selecionados no HAI 23.05, seeds 1-3 (rodar antes o piloto com seed 1)"
+    datasets: [hai2305]
+    learners: [orig, none, selected]
+  F5_transfer:
+    description: "decisão D3: os 4 alternativos no HAI 20.07, seed 1 (a escolha do WDT se transfere?)"
+    datasets: [hai]
+    learners: alternatives
+    seeds: [1]
+  F5_cost:
+    description: "passe de custo dedicado (L11): 1 worker, máquina livre, sem instrumentação; rodar com --workers 1"
+    datasets: [wdt, hai]
+    learners: exploration
+    seeds: [1]
+    runs_dir: results/proposta/cost
+    instrument: false
+  # ---- Fase 6: extensão E-delay (decisão D4)
+  E_delay:
+    description: "rótulo atrasado: orig, none e o eddm (o único que reage ao início do ataque, Fases 4-5)"
+    datasets: [wdt, hai]
+    learners: [base, eddm]
+    seeds: [1]
+    label_delay: [60, 600]

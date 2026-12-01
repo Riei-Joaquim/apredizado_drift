@@ -1,0 +1,12 @@
+dataset,variant,seed,replication_run,different_predictions
+wdt,orig,1,RS_ARF_HDDM_A__s1,0
+wdt,orig,2,RS_ARF_HDDM_A__s2,0
+wdt,orig,3,RS_ARF_HDDM_A__s3,0
+wdt,orig,4,RS_ARF_HDDM_A__s4,0
+wdt,orig,5,RS_ARF_HDDM_A__s5,0
+hai,orig,1,RS_ARF_HDDM_A__s1,0
+hai,orig,2,RS_ARF_HDDM_A__s2,0
+hai,orig,3,RS_ARF_HDDM_A__s3,0
+hai,none,1,RS_ARF_HDDM_A_u__s1,0
+wdt,arf_only,1,orig__s1 (proposta),0
+hai,arf_only,1,orig__s1 (proposta),0

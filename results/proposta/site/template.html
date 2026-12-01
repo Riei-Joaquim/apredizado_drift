@@ -1,0 +1,756 @@
+<title>A-ADC e o detector de drift</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: relatório técnico de laboratório. Índice fixo à esquerda (os 5 experimentos), coluna de leitura
+   de ~70 caracteres, gráficos e a tabela comparativa saem da coluna e usam a largura toda. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --ink: #14181c;
+  --ink-2: #4a525b;
+  --ink-3: #6f7781;
+  --rule: #dfe3e7;
+  --rule-2: #c9cfd5;
+  --accent: #1f5fae;
+  --accent-soft: #e6eef8;
+  --band: #e9ecef;
+  --good: #1f7a4d; --good-bg: #e5f3ec;
+  --warn: #8a5a00; --warn-bg: #fbf0d9;
+  --bad: #a83232; --bad-bg: #f8e6e6;
+  --s-orig: #2a78d6; --s-adwin: #eb6834; --s-hddm_w: #1baf7a; --s-ph: #eda100;
+  --s-eddm: #e87ba4; --s-hddm_a_warn: #008300; --s-none: #8a8984;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --step--1: 0.8125rem; --step-0: 1rem; --step-1: 1.1875rem; --step-2: 1.5rem; --step-3: 2.125rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111417; --surface: #181c20; --ink: #e9ecef; --ink-2: #b4bcc4; --ink-3: #8c959e;
+  --rule: #2a3036; --rule-2: #3a4148; --accent: #79aef0; --accent-soft: #1b2a3c; --band: #20262b;
+  --good: #6fd0a0; --good-bg: #16302a; --warn: #e8bd62; --warn-bg: #33291a; --bad: #f08c8c; --bad-bg: #3a2022;
+  --s-orig: #3987e5; --s-adwin: #d95926; --s-hddm_w: #199e70; --s-ph: #c98500;
+  --s-eddm: #d55181; --s-hddm_a_warn: #0ca30c; --s-none: #8f8e88;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #111417; --surface: #181c20; --ink: #e9ecef; --ink-2: #b4bcc4; --ink-3: #8c959e;
+  --rule: #2a3036; --rule-2: #3a4148; --accent: #79aef0; --accent-soft: #1b2a3c; --band: #20262b;
+  --good: #6fd0a0; --good-bg: #16302a; --warn: #e8bd62; --warn-bg: #33291a; --bad: #f08c8c; --bad-bg: #3a2022;
+  --s-orig: #3987e5; --s-adwin: #d95926; --s-hddm_w: #199e70; --s-ph: #c98500;
+  --s-eddm: #d55181; --s-hddm_a_warn: #0ca30c; --s-none: #8f8e88;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: var(--step-0); line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: var(--step-3); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: var(--step-2); font-weight: 600; }
+h3 { font-size: var(--step-1); font-weight: 600; margin-top: 1.75rem; }
+p { margin: 0.75rem 0; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+.shell { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: var(--step--1); }
+nav.toc ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: grid; grid-template-columns: 2.2em 1fr; padding: 5px 8px; border-radius: 4px; color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--band); color: var(--ink); }
+nav.toc a.on { color: var(--accent); background: var(--accent-soft); }
+nav.toc .k { font-family: var(--f-mono); color: var(--ink-3); }
+main { min-width: 0; }
+.read { max-width: 70ch; }
+section { padding-top: 56px; border-top: 1px solid var(--rule); margin-top: 56px; scroll-margin-top: 16px; }
+section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 8px; }
+
+header.hero { display: grid; gap: 14px; padding-bottom: 8px; }
+.hero .lede { font-size: var(--step-1); color: var(--ink-2); max-width: 62ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--step--1); color: var(--ink-3); }
+
+.answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.answer { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.answer .q { font-family: var(--f-mono); font-size: var(--step--1); color: var(--ink-3); }
+.answer h3 { margin: 0; font-size: 1.05rem; }
+.answer p { margin: 0; font-size: 0.94rem; color: var(--ink-2); }
+.finding { margin-top: 14px; background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--bad); border-radius: 6px; padding: 16px 18px; }
+.finding h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.finding p { margin: 0; color: var(--ink-2); }
+
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.pill.yes { color: var(--good); background: var(--good-bg); }
+.pill.no { color: var(--bad); background: var(--bad-bg); }
+.pill.mid { color: var(--warn); background: var(--warn-bg); }
+.pill.na { color: var(--ink-3); background: var(--band); }
+
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin: 18px 0; }
+.kv div { background: var(--surface); padding: 12px 14px; display: grid; gap: 2px; }
+.kv b { font-family: var(--f-head); font-size: var(--step-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv span { font-size: var(--step--1); color: var(--ink-3); }
+
+.tbl-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.8rem; background: var(--band); position: sticky; top: 0; }
+td:first-child, th:first-child, td.l, th.l { text-align: left; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--accent-soft); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+
+figure { margin: 24px 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; }
+figure > .fig-title { font-family: var(--f-head); font-weight: 600; font-size: 1.02rem; margin-bottom: 4px; }
+figcaption { font-size: var(--step--1); color: var(--ink-3); margin-top: 10px; max-width: 90ch; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.panel-title { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin-bottom: 2px; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg.chart text { fill: var(--ink-2); font-family: var(--f-body); font-size: 11px; }
+svg.chart .tick line, svg.chart .grid { stroke: var(--rule); }
+svg.chart .axis { stroke: var(--rule-2); }
+svg.chart .zero { stroke: var(--ink-3); }
+svg.chart .band { fill: var(--band); }
+svg.chart .lbl { fill: var(--ink); font-size: 10.5px; }
+svg.chart .hit { fill: transparent; cursor: pointer; }
+svg.chart .mark { stroke: var(--surface); stroke-width: 1.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--step--1); color: var(--ink-2); margin: 8px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: var(--step--1); padding: 5px 12px; background: var(--surface); color: var(--ink-2); border: 0; border-left: 1px solid var(--rule-2); cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.seg button:focus-visible, nav.toc a:focus-visible, th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 14px 0 4px; font-size: var(--step--1); color: var(--ink-2); }
+.controls label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+#cmp th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+#cmp th[aria-sort="ascending"] button::after { content: "▲"; font-size: 0.65em; }
+#cmp th[aria-sort="descending"] button::after { content: "▼"; font-size: 0.65em; }
+#cmp th.grp { background: var(--surface); color: var(--ink-3); font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--rule); text-align: center; }
+#cmp td.sticky, #cmp th.sticky { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+#cmp th.sticky { background: var(--band); z-index: 2; }
+#cmp tbody tr:hover td.sticky { background: var(--accent-soft); }
+#cmp tr.base td { color: var(--ink-3); }
+#cmp td.sep, #cmp th.sep { border-left: 1px solid var(--rule); }
+
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.8rem; line-height: 1.45; padding: 8px 10px; border-radius: 5px; max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.tip b { font-weight: 600; }
+ul.tight { margin: 0.5rem 0; padding-left: 1.2rem; }
+ul.tight li { margin: 0.3rem 0; }
+pre { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; }
+.note { font-size: var(--step--1); color: var(--ink-3); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 64px; }
+  nav.toc { position: static; }
+  nav.toc ol { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .answers { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) { nav.toc a { transition: background .15s, color .15s; } }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="Seções">
+    <div class="eyebrow">Relatório da proposta</div>
+    <ol>
+      <li><a href="#resumo"><span class="k">—</span>Resumo</a></li>
+      <li><a href="#desenho"><span class="k">—</span>Questões e desenho</a></li>
+      <li><a href="#exp1"><span class="k">E1</span>Referência instrumentada</a></li>
+      <li><a href="#exp2"><span class="k">E2</span>Exploração no WDT</a></li>
+      <li><a href="#exp3"><span class="k">E3</span>Confirmação nos HAI</a></li>
+      <li><a href="#exp4"><span class="k">E4</span>Detectores-sonda</a></li>
+      <li><a href="#exp5"><span class="k">E5</span>Rótulo atrasado</a></li>
+      <li><a href="#tabela"><span class="k">—</span>Tabela comparativa</a></li>
+      <li><a href="#limites"><span class="k">—</span>Limitações</a></li>
+      <li><a href="#reproduzir"><span class="k">—</span>Como reproduzir</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="resumo">
+      <header class="hero">
+        <div class="eyebrow">Projeto de disciplina · Matheus Paixão e Riei Joaquim · novembro de 2026</div>
+        <h1>O papel do detector de drift no A-ADC</h1>
+        <p class="lede">O RS_ARF_HDDM_A, modelo central do A-ADC (Ahmadi-Assalemi et al., IET CPS 2025), depende do detector de drift? Ele se mantém no HAI 23.05? Os alarmes do detector coincidem com os ataques?</p>
+        <div class="meta"><span>Base: replicação do artigo com CapyMOA 0.15.1 (MOA 2024.07)</span><span class="num" id="meta-runs"></span><span>Regra de decisão fixada antes dos runs</span></div>
+      </header>
+
+      <div class="answers">
+        <article class="answer">
+          <div class="q">Q1 · o detector importa?</div>
+          <h3>Para o acerto, pouco. Para o custo, muito.</h3>
+          <p>Trocar o HDDM_A pelo EDDM não muda o MCC em nenhum dataset. Remover o detector só passa do limiar no WDT e no HAI 23.05 (−0,0085 e −0,0074). O nº de drifts vai de 0 a 2 507 e a memória do ARF de 15 MB a 1,3 GB, com MCC quase igual.</p>
+          <div><span class="pill mid">em parte</span></div>
+        </article>
+        <article class="answer">
+          <div class="q">Q2 · mantém no HAI 23.05?</div>
+          <h3>Não. Todas as configurações perdem ~0,02 de MCC.</h3>
+          <p>O Kappa-M cai o dobro (~0,04), então a queda não vem da prevalência menor. A ordem das configurações se mantém, e a escolha feita no WDT se transfere para o HAI.</p>
+          <div><span class="pill no">não mantém</span></div>
+        </article>
+        <article class="answer">
+          <div class="q">Q3 · alarmes coincidem com ataques?</div>
+          <h3>Sim, mas pelo erro de treino, não pelos sensores.</h3>
+          <p>A coincidência supera o acaso (p ≤ 0,002 no HAI). Os alarmes do HDDM_A caem 3 s depois do <em>fim</em> do ataque. Com rótulo atrasado, os alarmes são os mesmos, só deslocados no tempo.</p>
+          <div><span class="pill mid">mecânica</span></div>
+        </article>
+      </div>
+
+      <div class="finding">
+        <h3>O achado que reorganiza os outros: o desempenho vem do rótulo imediato</h3>
+        <p>O classificador trivial <code>NoChange</code>, que repete o último rótulo, supera todas as configurações do ARF em todos os datasets. Com o rótulo atrasado em 60 instâncias, o MCC do A-ADC cai de 0,94 para 0,11 no WDT. Com 600 s de atraso, cai de 0,98 para 0,23 no HAI 20.07. O modelo acerta porque aprende cada ataque enquanto ele acontece (<a href="#exp5">E5</a>).</p>
+      </div>
+    </section>
+
+    <section id="desenho">
+      <div class="sec-head"><div class="eyebrow">Contexto</div><h2>Questões, hipóteses e desenho</h2></div>
+      <div class="read">
+        <p>A replicação mostrou que o RebalanceStream nunca troca de modelo com os limites padrão. O método é, na prática, <strong>ARF + detector</strong>. Por isso as variantes trocam só o detector (o mesmo em <code>-x</code> e <code>-p</code>, como no artigo), com os parâmetros padrão do MOA.</p>
+        <ul class="tight">
+          <li><strong>H1a:</strong> remover o detector reduz o MCC no HAI em menos de 0,005.</li>
+          <li><strong>H1b:</strong> trocar o HDDM_A por outro detector muda o MCC em menos de 0,005 no HAI.</li>
+          <li><strong>H1c:</strong> a troca muda muito o nº de drifts, mesmo quando o MCC não muda.</li>
+          <li><strong>Q2:</strong> "mantém" quando |ΔMCC| entre HAI 20.07 e 23.05 &lt; 0,01, a tolerância da replicação.</li>
+          <li><strong>H3:</strong> a fração de alarmes dentro de [início, fim + τ] dos ataques é maior que a do acaso (o mesmo trem de alarmes deslocado no tempo, 1 000 vezes).</li>
+        </ul>
+        <p><strong>Regra de decisão</strong>, pareada por seed, com Δ = MCC(variante) − MCC(orig): <span class="pill no">efeito relevante</span> quando |média de Δ| ≥ 0,005 e todas as seeds têm o mesmo sinal; caso contrário, <span class="pill yes">sem diferença detectável</span>.</p>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Rótulo</th><th class="l">Detector (drift e warning)</th><th class="l">Uso</th></tr></thead>
+        <tbody id="variants"></tbody>
+      </table></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Dataset</th><th>Instâncias</th><th>Atributos</th><th>Ataques</th><th>Duração mediana</th><th>Prevalência</th></tr></thead>
+        <tbody>
+          <tr><td>WDT</td><td>9 206</td><td>40</td><td>28</td><td>46 instâncias</td><td>15,9 %</td></tr>
+          <tr><td>HAI 20.07</td><td>995 400</td><td>59</td><td>40</td><td>371 s</td><td>1,84 %</td></tr>
+          <tr><td>HAI 23.05</td><td>1 180 800</td><td>86</td><td>52</td><td>132 s</td><td>0,96 %</td></tr>
+          <tr><td>aNomalies</td><td>15 artefatos</td><td>—</td><td>1 por artefato</td><td>até o fim do stream</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="exp1">
+      <div class="sec-head"><div class="eyebrow">Experimento 1 · Fase 3</div><h2>Referência instrumentada no WDT e no HAI 20.07</h2></div>
+      <div class="read">
+        <p><code>orig</code> e <code>none</code> com seeds 1–10 no WDT e 1–3 no HAI, o <code>arf_only</code> e os baselines triviais. O registro de eventos consulta, a cada 10 instâncias, a instância do último drift de cada árvore, o que dá o instante exato.</p>
+        <ul class="tight">
+          <li><strong>Reprodução exata:</strong> 0 previsões diferentes contra a replicação, e o <code>arf_only</code> (sem RebalanceStream) é idêntico ao <code>orig</code>.</li>
+          <li><strong>H1a confirmada no HAI 20.07</strong> (Δ −0,0027), mas <strong>efeito relevante no WDT</strong> (Δ −0,0085). Δ é negativo em todas as 13 seeds.</li>
+          <li><strong>Os alarmes do <code>orig</code> marcam o fim do ataque.</strong> No HAI, só 2 dos 128 alarmes da seed 1 caem dentro de um ataque, e 63 caem nos 60 s seguintes ao fim.</li>
+        </ul>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Dataset</th><th class="l">Alarme</th><th>τ</th><th>Alarmes</th><th>Recall dos ataques</th><th>Atraso ao início</th><th>Atraso ao fim</th><th>Dentro das janelas</th><th>p (acaso)</th></tr></thead>
+        <tbody id="t-fase3"></tbody>
+      </table></div>
+      <p class="note">"any": ≥ 1 árvore em drift; "k5_w10": ≥ 5 drifts numa janela de 10 instâncias. Médias das seeds. Atrasos em instâncias (segundos no HAI).</p>
+    </section>
+
+    <section id="exp2">
+      <div class="sec-head"><div class="eyebrow">Experimento 2 · Fase 4</div><h2>Exploração no WDT e no aNomalies</h2></div>
+      <div class="read">
+        <p>As 7 configurações com 10 seeds no WDT e 3 seeds nos 15 artefatos do aNomalies. O WDT escolhe os 2 detectores que seguem para os HAI.</p>
+        <ul class="tight">
+          <li><strong>Nenhum alternativo supera o HDDM_A no WDT.</strong> O HDDM_W, o PH e o <code>none</code>, que quase não disparam, são os únicos com efeito relevante, todos para pior.</li>
+          <li><strong>MCC acompanha o nº de drifts</strong> (correlação 0,92 entre as 7 configurações); a memória vai no sentido contrário.</li>
+          <li><strong>Seleção:</strong> a amplitude dos 4 alternativos foi 0,0049, abaixo de 0,005. Pela regra, vale a diversidade: o <strong>EDDM</strong> (mais drifts) e o <strong>PH</strong> (menos).</li>
+          <li><strong>aNomalies satura:</strong> todas as configurações dão MCC 0,9992 (Δ ≤ 0,00004). O HDDM_W, o PH e o EDDM não disparam nenhuma vez, e o <code>NoChange</code> iguala ou supera o <code>orig</code> nos 14 artefatos com ataque.</li>
+        </ul>
+      </div>
+      <figure>
+        <div class="fig-title">Δ MCC contra o orig no WDT, por seed</div>
+        <div id="c-q1-wdt"></div>
+        <figcaption>Pontos pequenos: seeds. Marcador grande: média. Faixa cinza: |Δ| &lt; 0,005. Um efeito só é relevante se a média sai da faixa e todas as seeds têm o mesmo sinal.</figcaption>
+      </figure>
+    </section>
+
+    <section id="exp3">
+      <div class="sec-head"><div class="eyebrow">Experimento 3 · Fase 5</div><h2>Confirmação no HAI 20.07 e no HAI 23.05</h2></div>
+      <div class="read">
+        <p><code>orig</code>, <code>none</code>, EDDM e PH com seeds 1–3 nos dois HAI. O ADWIN e o HDDM_W rodaram no HAI 20.07 com a seed 1, para medir se a escolha feita no WDT se transfere.</p>
+      </div>
+      <figure>
+        <div class="fig-title">Q1: Δ MCC contra o orig nos três datasets</div>
+        <div class="panels" id="c-q1-all"></div>
+        <figcaption>No HAI 20.07 nenhuma variante sai da faixa. No HAI 23.05 o <code>none</code> (−0,0074) e o PH (−0,0051) saem, com o mesmo sinal nas 3 seeds. O ADWIN e o HDDM_W no HAI 20.07 têm só a seed 1 (indicativo).</figcaption>
+      </figure>
+      <figure>
+        <div class="fig-title">H1c: o detector muda os reinícios e a memória, não o MCC</div>
+        <div class="legend" id="lg-h1c"></div>
+        <div class="panels" id="c-h1c"></div>
+        <figcaption>Médias das seeds. Eixos em escala log (o eixo x é linear perto de zero, para mostrar o <code>none</code>). Rótulo: MCC médio.</figcaption>
+      </figure>
+
+      <h3>Q2: HAI 20.07 contra HAI 23.05</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Configuração</th><th>MCC 20.07</th><th>MCC 23.05</th><th>Δ MCC</th><th>Kappa-M 20.07</th><th>Kappa-M 23.05</th><th>Δ Kappa-M</th><th>Mantém (|Δ| &lt; 0,01)?</th></tr></thead>
+        <tbody id="t-q2"></tbody>
+      </table></div>
+      <div class="read"><p>A escolha feita no WDT se transfere: com a seed 1, a ordem das 6 configurações no HAI 20.07 é <strong>exatamente</strong> a do WDT. Nas médias, o <code>orig</code> e o EDDM trocam de lugar no topo, a menos de 0,001.</p></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Posição</th><th class="l">WDT (10 seeds)</th><th class="l">HAI 20.07 (seed 1)</th><th class="l">HAI 20.07 (média)</th><th class="l">HAI 23.05 (média)</th></tr></thead>
+        <tbody id="t-rank"></tbody>
+      </table></div>
+
+      <h3>Ataques a pontos internos do controlador (P9)</h3>
+      <div class="read"><p>8 dos 52 ataques do HAI 23.05 (cenários AE01–AE08) alteram pontos internos do controlador da caldeira, que não estão entre os 86 atributos. Eles foram mapeados pela tabela de ataques da documentação técnica (v4.0, pp. 31–32). O modelo os reconhece tão bem quanto os outros, porque aprende com o próprio rótulo a partir da ~5ª instância de qualquer ataque.</p></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Configuração</th><th>Recall: outros 44</th><th>Recall: internos 8</th><th>1º acerto: outros</th><th>1º acerto: internos</th></tr></thead>
+        <tbody id="t-p9"></tbody>
+      </table></div>
+
+      <h3>Custo (passe dedicado: 1 worker, máquina livre, sem instrumentação)</h3>
+      <div class="kv" id="kv-cost"></div>
+      <div class="read"><p>No HAI, o tempo acompanha a memória: o EDDM e o ADWIN, que mantêm as árvores pequenas, são ~20 % mais rápidos que o <code>orig</code>. No WDT todos levam de 19 a 22 s, quase tudo inicialização da JVM. Os tempos por configuração estão na <a href="#tabela">tabela comparativa</a>.</p></div>
+    </section>
+
+    <section id="exp4">
+      <div class="sec-head"><div class="eyebrow">Experimento 4 · Fase 6</div><h2>Detectores-sonda: os 5 detectores na mesma entrada</h2></div>
+      <div class="read">
+        <p>O fluxo de erros 0/1 do modelo sem detector passa por cada detector isolado, fora do ARF. Isso compara os detectores sem a realimentação de dentro do modelo, em que um drift reinicia a árvore e muda os erros seguintes.</p>
+      </div>
+      <figure>
+        <div class="fig-title">O erro sobe nas bordas do ataque, e os alarmes seguem o erro</div>
+        <div class="controls"><div class="seg" role="group" aria-label="Dataset"><button type="button" id="ed-hai" aria-pressed="true">HAI 20.07</button><button type="button" id="ed-hai2305" aria-pressed="false">HAI 23.05</button></div></div>
+        <div class="legend" id="lg-edges"></div>
+        <div class="panels" id="c-edges"></div>
+        <figcaption>Linha de cima: taxa de erro do modelo sem detector, média de todos os ataques e das 3 seeds (janelas de 5 s). Linha de baixo: % dos ataques com alarme do ensemble em cada janela de 10 s.</figcaption>
+      </figure>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Dataset</th><th>Erro no início</th><th>Erro no meio</th><th>Erro após o fim</th><th>Erro no normal</th><th>Fração dos erros nas bordas</th></tr></thead>
+        <tbody id="t-profile"></tbody>
+      </table></div>
+      <p class="note">Início: as 60 primeiras instâncias do ataque. Após o fim: as 60 seguintes. Modelo sem detector.</p>
+      <figure>
+        <div class="fig-title">O compromisso entre rapidez, cobertura e alarmes falsos</div>
+        <div class="panels" id="c-probe"></div>
+        <figcaption>Mesmo fluxo de erros para todos os detectores; τ = 60 s; média das 3 seeds. Tamanho do marcador: recall dos ataques. Melhor fica no canto inferior esquerdo. No WDT a sonda é inconclusiva: o erro do ensemble é raro demais e os detectores dão de 0 a 5 alarmes por run.</figcaption>
+      </figure>
+      <div class="read">
+        <ul class="tight">
+          <li><strong>HDDM_A:</strong> alarma em 3 s, com poucos alarmes falsos, mas perde de 1/3 a 1/2 dos ataques.</li>
+          <li><strong>EDDM e ADWIN:</strong> pegam ~75–80 % dos ataques, mais tarde e com até 6× mais alarmes falsos.</li>
+          <li><strong>PH:</strong> quase não dispara e não rejeita o acaso no HAI 23.05.</li>
+          <li><strong>Dentro do ARF o comportamento muda.</strong> Como sonda, o HDDM_A reage ao início do ataque; dentro do ARF, alarma no fim. O EDDM faz o contrário: reage ao início dentro do ARF (atraso 0) e demora 70–136 s como sonda.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="exp5">
+      <div class="sec-head"><div class="eyebrow">Experimento 5 · Fase 6</div><h2>Rótulo atrasado (E-delay)</h2></div>
+      <div class="read">
+        <p>O modelo prevê na hora, mas só treina, e o detector só vê o erro, d instâncias depois. <code>orig</code>, <code>none</code> e EDDM, seed 1, d ∈ {0, 60, 600}.</p>
+      </div>
+      <figure>
+        <div class="fig-title">Sem o rótulo imediato, o desempenho do A-ADC desaba</div>
+        <div class="legend" id="lg-delay"></div>
+        <div class="panels" id="c-delay"></div>
+        <figcaption>Seed 1. No WDT os ataques duram 46 instâncias na mediana, menos que o atraso de 60. No HAI 20.07 duram 371 s, menos que o atraso de 600.</figcaption>
+      </figure>
+      <div class="read">
+        <ul class="tight">
+          <li><strong>Com atraso, o detector passa a atrapalhar:</strong> no HAI com d = 600, o <code>none</code> (0,350) fica acima do <code>orig</code> (0,228) e do EDDM (0,150). Reiniciar árvores com o rótulo velho só descarta o que o modelo sabia.</li>
+          <li><strong>Os alarmes não mudam, só se deslocam.</strong> Com atraso d, os drifts são exatamente os de d = 0, deslocados em d instâncias (conferido instância a instância). O ARF calcula o erro de cada árvore no momento do treino, então a sequência de treino e os detectores são os mesmos.</li>
+          <li><strong>Consequência para o Q3:</strong> com d = 600, o alarme chega ~10 min depois do fim do ataque. A coincidência entre alarmes e ataques vem do erro de treino, não de algo que o detector veja nos sensores.</li>
+        </ul>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">Dataset</th><th class="l">Configuração</th><th>Atraso</th><th>MCC</th><th>Kappa-M</th><th>κ_T</th><th>Recall</th><th>Não classificados</th><th>Drifts</th></tr></thead>
+        <tbody id="t-delay"></tbody>
+      </table></div>
+    </section>
+
+    <section id="tabela">
+      <div class="sec-head"><div class="eyebrow">Todos os resultados</div><h2>Tabela comparativa</h2></div>
+      <div class="read"><p>Uma linha por dataset e configuração, com médias das seeds. Clique num cabeçalho para ordenar.</p></div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Filtrar por dataset" id="flt"></div>
+        <label for="show-base"><input type="checkbox" id="show-base" checked> mostrar baselines triviais</label>
+      </div>
+      <div class="tbl-wrap"><table id="cmp"></table></div>
+      <p class="note">Δ e veredito: pareados por seed contra o <code>orig</code>. Q3: alarme "any", τ = 60; no aNomalies, "detectado" é a fração de artefatos com alarme após a emenda. Alarmes falsos por hora no HAI e por 1 000 instâncias no WDT e no aNomalies. Tempo: passe dedicado, seed 1. Memória do ARF: pico do <code>measureByteSize</code>.</p>
+    </section>
+
+    <section id="limites">
+      <div class="sec-head"><div class="eyebrow">Ressalvas</div><h2>Limitações</h2></div>
+      <div class="read"><ul class="tight">
+        <li><strong>Poucas seeds nos HAI:</strong> 3 por configuração. A transferência (ADWIN e HDDM_W no HAI 20.07) e a E-delay usam só a seed 1.</li>
+        <li><strong>Só os parâmetros padrão do MOA</strong> para cada detector (decisão D7). Um ajuste fino poderia mudar o compromisso da sonda.</li>
+        <li><strong>Rótulo imediato em quase tudo:</strong> o protocolo do artigo, mas é ele que torna o problema fácil (<code>NoChange</code> &gt; todos).</li>
+        <li><strong>κ_T com rótulo atrasado:</strong> a referência justa seria um <code>NoChange</code> também atrasado, que não rodamos.</li>
+        <li><strong>Não classificados sobem com o atraso</strong> (de 0,3 % para 8–17 % no WDT), bem além das d primeiras instâncias. Ficam fora do MCC, e a causa não foi investigada.</li>
+        <li><strong>A sonda usa o erro do ensemble,</strong> não o de cada árvore. No WDT esse erro é raro demais e a sonda é inconclusiva.</li>
+        <li><strong>aNomalies não separa ataque de emenda:</strong> cada artefato tem um bloco só, que começa na emenda dos arquivos.</li>
+        <li><strong>Memória no HAI 23.05:</strong> medir o ARF precisou de 7 GB de heap. Com 4 GB, 7 dos 12 runs estouraram na medição, e foram refeitos.</li>
+      </ul></div>
+    </section>
+
+    <section id="reproduzir">
+      <div class="sec-head"><div class="eyebrow">Repositório</div><h2>Como reproduzir</h2></div>
+      <pre><code>uv run python scripts/run_experiments.py --config configs/proposta.yaml --only F3_ref_wdt F3_ref_hai F3_arf_only F3_baselines
+uv run python scripts/run_experiments.py --config configs/proposta.yaml --only F4_explore F4_explore_anomalies
+uv run python scripts/run_experiments.py --config configs/proposta.yaml --only F5_hai F5_transfer
+uv run python scripts/run_experiments.py --config configs/proposta.yaml --only F5_hai2305 --workers 1 --jvm-args "-Xmx7g -Xss10M"
+uv run python scripts/run_experiments.py --config configs/proposta.yaml --only F5_cost --workers 1   # máquina livre
+uv run python scripts/run_experiments.py --config configs/proposta.yaml --only E_delay
+uv run python scripts/proposta_fase3.py; uv run python scripts/proposta_fase4.py; uv run python scripts/proposta_fase5.py
+uv run python scripts/proposta_fase6_sonda.py; uv run python scripts/proposta_fase6_delay.py
+uv run python scripts/proposta_site.py                                      # esta página</code></pre>
+      <p class="note">Plano, decisões e resultados detalhados por fase: <code>PLANO_PROPOSTA.md</code>. Saídas: <code>results/proposta/fase3</code> a <code>fase6</code>.</p>
+    </section>
+  </main>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const VARS = ["orig", "hddm_a_warn", "adwin", "hddm_w", "ph", "eddm", "none"];
+const VNAME = { orig: "orig (HDDM_A)", hddm_a_warn: "HDDM_A + warning", adwin: "ADWIN", hddm_w: "HDDM_W", ph: "PH",
+  eddm: "EDDM", none: "sem detector", NoChange: "NoChange", MajorityClass: "MajorityClass" };
+const VSHORT = { orig: "HDDM_A", hddm_a_warn: "HDDM_A+w", adwin: "ADWIN", hddm_w: "HDDM_W", ph: "PH", eddm: "EDDM", none: "nenhum" };
+const VSHAPE = { orig: "circle", adwin: "square", hddm_w: "up", ph: "down", eddm: "diamond", hddm_a_warn: "plus", none: "cross" };
+const DNAME = { wdt: "WDT", hai: "HAI 20.07", hai2305: "HAI 23.05", anomalies: "aNomalies" };
+const col = v => `var(--s-${v})`;
+const NS = "http://www.w3.org/2000/svg";
+
+const fmt = (v, d = 3) => (v == null || Number.isNaN(v)) ? "—"
+  : v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtS = (v, d = 4) => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d);
+const fmtN = (v, d = 0) => v == null ? "—" : v.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const fmtMB = v => v == null ? "—" : v >= 100 ? fmtN(v, 0) : v >= 10 ? fmtN(v, 1) : fmtN(v, 2);
+const sw = v => `<span class="swatch" style="background:${col(v)}"></span>`;
+function verdictPill(v) {
+  if (!v) return '<span class="pill na">—</span>';
+  if (v.startsWith("efeito")) return '<span class="pill no">efeito relevante</span>';
+  if (v.startsWith("sem")) return '<span class="pill yes">sem diferença</span>';
+  return '<span class="pill na">1 seed</span>';
+}
+
+// ---------------------------------------------------------------- SVG helpers
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) {
+    const v = attrs[k];
+    if ((k === "fill" || k === "stroke") && String(v).startsWith("var(")) e.style[k] = v;  // var() só vale em CSS
+    else e.setAttribute(k, v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function linear(d0, d1, r0, r1) { const f = v => r0 + (v - d0) / (d1 - d0) * (r1 - r0); f.inv = p => d0 + (p - r0) / (r1 - r0) * (d1 - d0); return f; }
+function logS(d0, d1, r0, r1) { const a = Math.log10(d0), b = Math.log10(d1); return v => r0 + (Math.log10(v) - a) / (b - a) * (r1 - r0); }
+function symlog(c, dmax, r0, r1) { const t = v => Math.sign(v) * Math.log10(1 + Math.abs(v) / c); const m = t(dmax); return v => r0 + t(v) / m * (r1 - r0); }
+function ticks(d0, d1, n = 5) {
+  const span = d1 - d0, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const err = step0 / mag, step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const out = []; for (let v = Math.ceil(d0 / step) * step; v <= d1 + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function shape(kind, x, y, r) {
+  const k = r * 0.9;
+  switch (kind) {
+    case "square": return `M${x - k},${y - k}h${2 * k}v${2 * k}h${-2 * k}Z`;
+    case "up": return `M${x},${y - r * 1.15}L${x + r * 1.05},${y + r * 0.75}L${x - r * 1.05},${y + r * 0.75}Z`;
+    case "down": return `M${x},${y + r * 1.15}L${x + r * 1.05},${y - r * 0.75}L${x - r * 1.05},${y - r * 0.75}Z`;
+    case "diamond": return `M${x},${y - r * 1.25}L${x + r * 1.1},${y}L${x},${y + r * 1.25}L${x - r * 1.1},${y}Z`;
+    case "plus": { const a = r * 0.42; return `M${x - a},${y - r}h${2 * a}v${r - a}h${r - a}v${2 * a}h${a - r}v${r - a}h${-2 * a}v${a - r}h${a - r}v${-2 * a}h${r - a}Z`; }
+    case "cross": { const a = r * 0.36, d = r; return `M${x - d},${y - d + a}l${a},${-a}l${d - a},${d - a}l${d - a},${a - d}l${a},${a}l${a - d},${d - a}l${d - a},${d - a}l${-a},${a}l${a - d},${a - d}l${a - d},${d - a}l${-a},${-a}l${d - a},${a - d}Z`; }
+    default: return `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`;
+  }
+}
+const tip = document.getElementById("tip");
+function hover(target, html) {
+  const show = e => {
+    tip.innerHTML = html; tip.hidden = false;
+    const p = e.touches ? e.touches[0] : e, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = p.clientX + 14, y = p.clientY + 14;
+    if (x + w > innerWidth - 8) x = p.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = p.clientY - h - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  target.addEventListener("pointermove", show);
+  target.addEventListener("pointerenter", show);
+  target.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+function axisX(svg, sx, tv, y, fmtT, label, x0, x1, gridTop) {
+  for (const t of tv) {
+    const x = sx(t);
+    if (gridTop != null) el("line", { x1: x, x2: x, y1: gridTop, y2: y, class: "grid" }, svg);
+    el("text", { x, y: y + 15, "text-anchor": "middle" }, svg).textContent = fmtT(t);
+  }
+  el("line", { x1: x0, x2: x1, y1: y, y2: y, class: "axis" }, svg);
+  if (label) el("text", { x: (x0 + x1) / 2, y: y + 32, "text-anchor": "middle" }, svg).textContent = label;
+}
+function axisY(svg, sy, tv, x, fmtT, label, x1, yMid) {
+  for (const t of tv) {
+    const y = sy(t);
+    el("line", { x1: x, x2: x1, y1: y, y2: y, class: "grid" }, svg);
+    el("text", { x: x - 6, y: y + 3.5, "text-anchor": "end" }, svg).textContent = fmtT(t);
+  }
+  if (label) { const t = el("text", { x: 12, y: yMid, "text-anchor": "middle", transform: `rotate(-90 12 ${yMid})` }, svg); t.textContent = label; }
+}
+function legend(id, vars, extra = "") {
+  document.getElementById(id).innerHTML = vars.map(v =>
+    `<span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="${shape(VSHAPE[v], 7, 7, 5)}" style="fill:${col(v)}"/></svg>${VNAME[v]}</span>`).join("") + extra;
+}
+
+// ---------------------------------------------------------------- Q1: Δ MCC por seed
+function chartQ1(host, ds, compact) {
+  const deltas = DATA.q1[ds];
+  const vs = VARS.filter(v => v !== "orig" && deltas[v]);
+  const W = compact ? 340 : 760, row = 30, top = 8, left = compact ? 92 : 120, right = 14, H = top + vs.length * row + 44;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `Δ MCC contra o orig, ${DNAME[ds]}` });
+  const sx = linear(-0.0135, 0.0135, left, W - right), yB = top + vs.length * row;
+  el("rect", { x: sx(-0.005), y: top, width: sx(0.005) - sx(-0.005), height: vs.length * row, class: "band" }, svg);
+  axisX(svg, sx, compact ? [-0.01, 0, 0.01] : [-0.01, -0.005, 0, 0.005, 0.01], yB, t => fmtS(t, 3).replace("−0,000", "0").replace("+0,000", "0"), "Δ MCC = variante − orig", left, W - right, top);
+  el("line", { x1: sx(0), x2: sx(0), y1: top, y2: yB, class: "zero" }, svg);
+  vs.forEach((v, i) => {
+    const y = top + i * row + row / 2, d = deltas[v], m = d.reduce((a, b) => a + b, 0) / d.length;
+    el("text", { x: left - 8, y: y + 4, "text-anchor": "end" }, svg).textContent = compact ? VSHORT[v] : VNAME[v];
+    d.forEach(x => el("circle", { cx: sx(x), cy: y, r: 3, fill: col(v), "fill-opacity": 0.5 }, svg));
+    el("path", { d: shape(VSHAPE[v], sx(m), y, 6.5), fill: col(v), class: "mark" }, svg);
+    const r = DATA.master.find(r => r.dataset === ds && r.variant === v) || {};
+    const hit = el("rect", { x: left, y: y - row / 2, width: W - right - left, height: row, class: "hit" }, svg);
+    hover(hit, `<b>${VNAME[v]} · ${DNAME[ds]}</b><br>Δ médio ${fmtS(m)} (${d.length} seed${d.length > 1 ? "s" : ""})<br>por seed: ${d.map(x => fmtS(x)).join(", ")}<br>${r.verdict || ""}`);
+  });
+  host.appendChild(svg);
+}
+
+// ---------------------------------------------------------------- H1c: drifts × memória
+function chartH1c(host, ds) {
+  const rows = DATA.master.filter(r => r.dataset === ds && r.kind === "arf" && r.mem_mb);
+  const W = 340, H = 270, L = 52, R = 16, T = 10, B = 44;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `Drifts e memória do ARF, ${DNAME[ds]}` });
+  const sx = symlog(10, 30000, L, W - R), sy = logS(1, 3000, H - B, T);
+  axisY(svg, sy, [1, 10, 100, 1000], L, t => fmtN(t), "memória do ARF (MB)", W - R, (T + H - B) / 2);
+  axisX(svg, sx, [0, 10, 100, 1000, 10000], H - B, t => t >= 1000 ? fmtN(t / 1000) + " mil" : fmtN(t), "drifts por run", L, W - R);
+  rows.sort((a, b) => a.drifts - b.drifts).forEach(r => {
+    const x = sx(r.drifts), y = sy(r.mem_mb);
+    el("path", { d: shape(VSHAPE[r.variant], x, y, 6.5), fill: col(r.variant), class: "mark" }, svg);
+    if (r.variant !== "hddm_a_warn") {
+      const right = x > W - 110;
+      el("text", { x: x + (right ? -9 : 9), y: y - 7, class: "lbl", "text-anchor": right ? "end" : "start" }, svg).textContent = `${VSHORT[r.variant]} ${fmt(r.mcc, 3)}`;
+    }
+    const hit = el("circle", { cx: x, cy: y, r: 14, class: "hit" }, svg);
+    hover(hit, `<b>${VNAME[r.variant]} · ${DNAME[ds]}</b><br>${fmtN(r.drifts, 0)} drifts por run<br>memória do ARF ${fmtMB(r.mem_mb)} MB<br>MCC ${fmt(r.mcc, 4)} (${r.seeds} seed${r.seeds > 1 ? "s" : ""})`);
+  });
+  host.appendChild(svg);
+}
+
+// ---------------------------------------------------------------- Q3: bordas do ataque
+function chartEdges(ds) {
+  const host = document.getElementById("c-edges"); host.innerHTML = "";
+  const e = DATA.edges[ds];
+  for (const key of ["start", "end"]) {
+    const box = document.createElement("div");
+    box.innerHTML = `<div class="panel-title">${key === "start" ? "Alinhado ao início do ataque" : "Alinhado ao fim do ataque"}</div>`;
+    const W = 360, L = 46, R = 12, H1 = 130, H2 = 120, gap = 22, B = 40, H = H1 + gap + H2 + B;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `Erro e alarmes, ${key === "start" ? "início" : "fim"} do ataque` });
+    const sx = linear(e.lo, e.hi, L, W - R);
+    const errs = e[`err_${key}`], emax = 25;
+    const sy1 = linear(0, emax, H1, 6);
+    axisY(svg, sy1, [0, 10, 20], L, t => fmtN(t) + " %", null, W - R);
+    el("text", { x: L, y: 2, class: "lbl" }, svg).textContent = "erro do modelo sem detector";
+    el("line", { x1: sx(0), x2: sx(0), y1: 6, y2: H1, class: "zero" }, svg);
+    const pts1 = errs.map((v, i) => `${sx(e.lo + (i + 0.5) * e.ebin)},${sy1(Math.min(v, emax))}`).join(" ");
+    el("polyline", { points: pts1, fill: "none", stroke: col("none"), "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    errs.forEach((v, i) => {
+      const x0 = sx(e.lo + i * e.ebin), w = sx(e.lo + (i + 1) * e.ebin) - x0;
+      const hit = el("rect", { x: x0, y: 6, width: w, height: H1 - 6, class: "hit" }, svg);
+      hover(hit, `<b>${DNAME[ds]}</b>, ${key === "start" ? "início" : "fim"} ${fmtN(e.lo + i * e.ebin)} a ${fmtN(e.lo + (i + 1) * e.ebin)} s<br>erro ${fmt(v, 1)} %`);
+    });
+    const y2 = H1 + gap, sy2 = linear(0, 100, y2 + H2, y2 + 6);
+    axisY(svg, sy2, [0, 50, 100], L, t => fmtN(t) + " %", null, W - R);
+    el("text", { x: L, y: y2 - 2, class: "lbl" }, svg).textContent = "ataques com alarme";
+    el("line", { x1: sx(0), x2: sx(0), y1: y2 + 6, y2: y2 + H2, class: "zero" }, svg);
+    for (const v of ["orig", "eddm"]) {
+      const a = e[`alarm_${v}_${key}`];
+      const pts = a.map((p, i) => `${sx(e.lo + (i + 0.5) * e.abin)},${sy2(p)}`).join(" ");
+      el("polyline", { points: pts, fill: "none", stroke: col(v), "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      a.forEach((p, i) => { if (p >= 8) el("path", { d: shape(VSHAPE[v], sx(e.lo + (i + 0.5) * e.abin), sy2(p), 3.6), fill: col(v), class: "mark" }, svg); });
+    }
+    e[`alarm_orig_${key}`].forEach((_, i) => {
+      const x0 = sx(e.lo + i * e.abin), w = sx(e.lo + (i + 1) * e.abin) - x0;
+      const hit = el("rect", { x: x0, y: y2 + 6, width: w, height: H2 - 6, class: "hit" }, svg);
+      hover(hit, `<b>${DNAME[ds]}</b>, ${key === "start" ? "início" : "fim"} ${fmtN(e.lo + i * e.abin)} a ${fmtN(e.lo + (i + 1) * e.abin)} s<br>HDDM_A (orig): ${fmt(e[`alarm_orig_${key}`][i], 0)} % dos ataques<br>EDDM: ${fmt(e[`alarm_eddm_${key}`][i], 0)} % dos ataques`);
+    });
+    axisX(svg, sx, [-60, 0, 60, 120, 180, 240, 300].filter(t => t <= e.hi), y2 + H2, t => fmtN(t), "segundos desde o evento", L, W - R);
+    box.appendChild(svg); host.appendChild(box);
+  }
+}
+
+// ---------------------------------------------------------------- Q3: sonda (compromisso)
+function chartProbe(host, ds) {
+  const det2v = { hddm_a: "orig", adwin: "adwin", hddm_w: "hddm_w", ph: "ph", eddm: "eddm" };
+  const rows = DATA.sonda.filter(r => r.dataset === ds && r.tau === 60);
+  const W = 360, H = 270, L = 50, R = 16, T = 10, B = 44;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `Compromisso dos detectores-sonda, ${DNAME[ds]}` });
+  const sx = logS(0.005, 1.5, L, W - R), sy = linear(0, 450, H - B, T);
+  axisY(svg, sy, [0, 100, 200, 300, 400], L, t => fmtN(t) + " s", "atraso mediano ao início", W - R, (T + H - B) / 2);
+  axisX(svg, sx, [0.01, 0.1, 1], H - B, t => fmt(t, t < 0.1 ? 2 : 1), "alarmes falsos por hora", L, W - R);
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="panel-title">${DNAME[ds]}</div>`;
+  for (const r of rows) {
+    const v = det2v[r.detector], x = sx(r.false_alarms_per_hour), y = sy(r.delay_median), rr = 4 + 7 * r.attack_recall;
+    el("path", { d: shape(VSHAPE[v], x, y, rr), fill: col(v), class: "mark" }, svg);
+    const right = x > W - 120;
+    el("text", { x: x + (right ? -rr - 5 : rr + 5), y: y + 4, class: "lbl", "text-anchor": right ? "end" : "start" }, svg).textContent = `${v === "orig" ? "HDDM_A" : VNAME[v]} · ${fmt(r.attack_recall, 2)}`;
+    const hit = el("circle", { cx: x, cy: y, r: 16, class: "hit" }, svg);
+    hover(hit, `<b>${v === "orig" ? "HDDM_A" : VNAME[v]} como sonda · ${DNAME[ds]}</b><br>recall dos ataques ${fmt(r.attack_recall, 2)}<br>atraso mediano ao início ${fmtN(r.delay_median)} s<br>${fmt(r.false_alarms_per_hour, 2)} alarmes falsos por hora<br>p (acaso) ${fmt(r.chance_p, 3)}`);
+  }
+  box.appendChild(svg); host.appendChild(box);
+}
+
+// ---------------------------------------------------------------- E-delay
+function chartDelay(host, ds) {
+  const W = 360, H = 250, L = 46, R = 44, T = 10, B = 44;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `MCC conforme o atraso do rótulo, ${DNAME[ds]}` });
+  const xs = [0, 60, 600], sx = i => L + 20 + i * ((W - R - L - 40) / 2), sy = linear(0, 1, H - B, T);
+  axisY(svg, sy, [0, 0.25, 0.5, 0.75, 1], L, t => fmt(t, 2), "MCC (seed 1)", W - R, (T + H - B) / 2);
+  xs.forEach((d, i) => el("text", { x: sx(i), y: H - B + 15, "text-anchor": "middle" }, svg).textContent = d ? fmtN(d) : "imediato");
+  el("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, class: "axis" }, svg);
+  el("text", { x: (L + W - R) / 2, y: H - B + 32, "text-anchor": "middle" }, svg).textContent = "atraso do rótulo (instâncias)";
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="panel-title">${DNAME[ds]}</div>`;
+  for (const v of ["orig", "eddm", "none"]) {
+    const rs = xs.map(d => DATA.delay.find(r => r.dataset === ds && r.variant === v && r.delay === d));
+    el("polyline", { points: rs.map((r, i) => `${sx(i)},${sy(r.mcc)}`).join(" "), fill: "none", stroke: col(v), "stroke-width": 2 }, svg);
+    rs.forEach((r, i) => {
+      el("path", { d: shape(VSHAPE[v], sx(i), sy(r.mcc), 5.5), fill: col(v), class: "mark" }, svg);
+      const hit = el("circle", { cx: sx(i), cy: sy(r.mcc), r: 13, class: "hit" }, svg);
+      hover(hit, `<b>${VNAME[v]} · ${DNAME[ds]}</b><br>atraso ${r.delay ? fmtN(r.delay) : "0"}: MCC ${fmt(r.mcc, 3)}<br>recall ${fmt(r.recall_1, 3)} · κ_T ${fmt(r.kappa_t, 1)}<br>${fmtN(r.ev_drifts)} drifts`);
+    });
+    const last = rs[2];
+    el("text", { x: sx(2) + 9, y: sy(last.mcc) + 4, class: "lbl" }, svg).textContent = fmt(last.mcc, 2);
+  }
+  box.appendChild(svg); host.appendChild(box);
+}
+
+// ---------------------------------------------------------------- tabelas
+function fill(id, rows) { document.getElementById(id).innerHTML = rows.join(""); }
+
+function tables() {
+  const vt = [["orig", "HDDM_A (Tabela 2 do artigo)", "todas as fases"], ["none", "nenhum (<code>-u</code>)", "todas as fases"],
+    ["adwin", "ADWIN", "exploração; HAI 20.07 seed 1"], ["hddm_w", "HDDM_W", "exploração; HAI 20.07 seed 1"],
+    ["ph", "Page-Hinkley", "exploração; confirmação"], ["eddm", "EDDM", "exploração; confirmação; E-delay"],
+    ["hddm_a_warn", "HDDM_A com warning mais sensível (−d 0,005)", "exploração"]];
+  fill("variants", vt.map(([v, d, u]) => `<tr><td>${sw(v)}<code>${v}</code></td><td class="l">${d}</td><td class="l">${u}</td></tr>`));
+
+  fill("t-fase3", DATA.fase3_q3.filter(r => r.tau === 60 || (r.tau === 0 && r.alarm_rule === "any")).map(r =>
+    `<tr><td>${DNAME[r.dataset]}</td><td class="l">${r.alarm_rule}</td><td>${r.tau}</td><td>${fmtN(r.alarms)}</td><td>${fmt(r.attack_recall, 2)}</td><td>${fmtN(r.delay_median)}</td><td>${r.delay_end_median == null ? "—" : fmtN(r.delay_end_median)}</td><td>${fmtN(100 * r.inside_fraction)} %</td><td>${fmt(r.chance_p, 3)}</td></tr>`));
+
+  fill("t-q2", DATA.q2.map(r => `<tr><td>${sw(r.variant)}${VNAME[r.variant]}</td><td>${fmt(r.mcc_hai, 4)}</td><td>${fmt(r.mcc_hai2305, 4)}</td><td>${fmtS(r.delta_mcc, 4)}</td><td>${fmt(r.kappa_m_hai, 3)}</td><td>${fmt(r.kappa_m_hai2305, 3)}</td><td>${fmtS(r.delta_kappa_m, 3)}</td><td>${r.mantem ? '<span class="pill yes">mantém</span>' : '<span class="pill no">não mantém</span>'}</td></tr>`));
+
+  const rk = DATA.ranking, order = c => rk.filter(r => r[c] != null).sort((a, b) => b[c] - a[c]).map(r => r.variant);
+  const cols = [order("wdt (média)"), order("hai (seed 1)"), order("hai (média)"), order("hai2305 (média)")];
+  const n = Math.max(...cols.map(c => c.length));
+  const cell = (c, i, colName) => { const v = c[i]; if (!v) return "<td class=\"l\"></td>"; const r = rk.find(x => x.variant === v);
+    const one = colName === "hai (média)" && (v === "adwin" || v === "hddm_w") ? "¹" : "";
+    return `<td class="l">${sw(v)}${VNAME[v]}${one} <span class="note num">${fmt(r[colName], 4)}</span></td>`; };
+  const cn = ["wdt (média)", "hai (seed 1)", "hai (média)", "hai2305 (média)"];
+  fill("t-rank", Array.from({ length: n }, (_, i) => `<tr><td>${i + 1}</td>${cols.map((c, j) => cell(c, i, cn[j])).join("")}</tr>`));
+
+  const p9 = v => [DATA.p9.find(r => r.variant === v && !r.internal), DATA.p9.find(r => r.variant === v && r.internal)];
+  fill("t-p9", ["orig", "eddm", "ph", "none", "NoChange"].map(v => { const [o, i] = p9(v);
+    return `<tr><td>${v === "NoChange" ? "" : sw(v)}${VNAME[v]}</td><td>${fmt(o.recall, 3)}</td><td>${fmt(i.recall, 3)}</td><td>${fmtN(o.first_hit, 1)}</td><td>${fmtN(i.first_hit, 1)}</td></tr>`; }));
+
+  const c = DATA.master.filter(r => r.dataset === "hai" && r.cost_wall_s), o = c.find(r => r.variant === "orig");
+  const ed = c.find(r => r.variant === "eddm"), nn = c.find(r => r.variant === "none"), hw = c.find(r => r.variant === "hddm_w");
+  document.getElementById("kv-cost").innerHTML = [
+    [fmtN(o.cost_wall_s / 60, 1) + " min", "orig no HAI 20.07"],
+    [fmtN(ed.cost_wall_s / 60, 1) + " min", `EDDM: ${fmtS(100 * (ed.cost_wall_s / o.cost_wall_s - 1), 0)} %`],
+    [fmtN(nn.cost_wall_s / 60, 1) + " min", `sem detector: ${fmtS(100 * (nn.cost_wall_s / o.cost_wall_s - 1), 0)} %`],
+    [fmtN(hw.cost_wall_s / 60, 1) + " min", `HDDM_W: ${fmtS(100 * (hw.cost_wall_s / o.cost_wall_s - 1), 0)} %`]]
+    .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+
+  fill("t-profile", DATA.profile.map(r => `<tr><td>${DNAME[r.dataset]}</td><td>${fmt(100 * r.err_start, 1)} %</td><td>${fmt(100 * r.err_middle, 1)} %</td><td>${fmt(100 * r.err_after_end, 1)} %</td><td>${fmt(100 * r.err_normal, 1)} %</td><td>${fmtN(100 * (r.share_start + r.share_after_end))} %</td></tr>`));
+
+  fill("t-delay", DATA.delay.map(r => `<tr><td>${DNAME[r.dataset]}</td><td class="l">${sw(r.variant)}${VNAME[r.variant]}</td><td>${r.delay || "imediato"}</td><td>${fmt(r.mcc, 3)}</td><td>${fmt(r.kappa_m, 3)}</td><td>${fmt(r.kappa_t, 1)}</td><td>${fmt(r.recall_1, 3)}</td><td>${fmt(r.unclassified_pct, 1)} %</td><td>${fmtN(r.ev_drifts)}</td></tr>`));
+
+  const nruns = DATA.master.reduce((a, r) => a + r.seeds, 0);
+  document.getElementById("meta-runs").textContent = `${fmtN(nruns)} combinações de dataset, configuração e seed na tabela comparativa`;
+}
+
+// ---------------------------------------------------------------- tabela comparativa
+const COLS = [
+  { k: "dataset", t: "Dataset", g: "", l: true, f: r => DNAME[r.dataset], sticky: true },
+  { k: "variant", t: "Configuração", g: "", l: true, f: r => (r.kind === "arf" ? sw(r.variant) : "") + VNAME[r.variant], sortv: r => VARS.indexOf(r.variant) + (r.kind === "arf" ? 0 : 10) },
+  { k: "seeds", t: "Seeds", g: "", f: r => r.seeds },
+  { k: "mcc", t: "MCC", g: "Classificação", sep: true, f: r => fmt(r.mcc, 4) },
+  { k: "mcc_sd", t: "dp", g: "Classificação", f: r => fmt(r.mcc_sd, 4) },
+  { k: "delta", t: "Δ vs orig", g: "Classificação", f: r => fmtS(r.delta, 4) },
+  { k: "verdict", t: "Veredito", g: "Classificação", l: true, f: r => r.kind === "arf" && r.variant !== "orig" ? verdictPill(r.verdict) : "" },
+  { k: "kappa_m", t: "Kappa-M", g: "Classificação", f: r => fmt(r.kappa_m, 3) },
+  { k: "kappa_t", t: "κ_T", g: "Classificação", f: r => fmt(r.kappa_t, 2) },
+  { k: "recall", t: "Recall", g: "Classificação", f: r => fmt(r.recall, 3) },
+  { k: "drifts", t: "Drifts/run", g: "Detector e custo", sep: true, f: r => fmtN(r.drifts) },
+  { k: "mem_mb", t: "Memória ARF (MB)", g: "Detector e custo", f: r => fmtMB(r.mem_mb) },
+  { k: "cost_wall_s", t: "Tempo (s)", g: "Detector e custo", f: r => fmtN(r.cost_wall_s) },
+  { k: "q3_recall", t: "Recall τ=60", g: "Q3: alarmes × ataques", sep: true, f: r => r.dataset === "anomalies" ? fmt(r.anom_detected, 2) : fmt(r.q3_recall, 2), sortv: r => r.dataset === "anomalies" ? r.anom_detected : r.q3_recall },
+  { k: "q3_0_recall", t: "Recall τ=0", g: "Q3: alarmes × ataques", f: r => fmt(r.q3_0_recall, 2) },
+  { k: "q3_delay_start", t: "Atraso início", g: "Q3: alarmes × ataques", f: r => fmtN(r.q3_delay_start) },
+  { k: "q3_delay_end", t: "Atraso fim", g: "Q3: alarmes × ataques", f: r => fmtN(r.q3_delay_end) },
+  { k: "q3_fa", t: "Alarmes falsos", g: "Q3: alarmes × ataques", f: r => r.dataset === "anomalies" ? fmt(r.anom_fa_1000, 2) : fmt(r.q3_fa, 2), sortv: r => r.dataset === "anomalies" ? r.anom_fa_1000 : r.q3_fa },
+  { k: "q3_p", t: "p (acaso)", g: "Q3: alarmes × ataques", f: r => fmt(r.q3_p, 3) },
+];
+const state = { ds: "all", base: true, sort: null, dir: 1 };
+function renderCmp() {
+  const t = document.getElementById("cmp");
+  const groups = []; COLS.forEach(c => { const g = groups[groups.length - 1]; if (g && g.g === c.g) g.n++; else groups.push({ g: c.g, n: 1, sep: c.sep }); });
+  const dsOrder = ["wdt", "hai", "hai2305", "anomalies"];
+  let rows = DATA.master.filter(r => (state.ds === "all" || r.dataset === state.ds) && (state.base || r.kind === "arf"));
+  const base = (a, b) => dsOrder.indexOf(a.dataset) - dsOrder.indexOf(b.dataset) || COLS[1].sortv(a) - COLS[1].sortv(b);
+  if (state.sort) {
+    const c = COLS.find(c => c.k === state.sort), val = r => c.sortv ? c.sortv(r) : r[c.k];
+    rows.sort((a, b) => { const x = val(a), y = val(b);
+      if (x == null && y == null) return base(a, b); if (x == null) return 1; if (y == null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * state.dir || base(a, b); });
+  } else rows.sort(base);
+  t.innerHTML = `<thead><tr>${groups.map(g => `<th class="grp${g.sep ? " sep" : ""}" colspan="${g.n}">${g.g}</th>`).join("")}</tr>
+    <tr>${COLS.map(c => `<th class="${c.l ? "l" : ""}${c.sticky ? " sticky" : ""}${c.sep ? " sep" : ""}" aria-sort="${state.sort === c.k ? (state.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-k="${c.k}">${c.t}</button></th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr class="${r.kind === "baseline" ? "base" : ""}">${COLS.map(c => `<td class="${c.l ? "l" : ""}${c.sticky ? " sticky" : ""}${c.sep ? " sep" : ""}">${c.f(r) ?? ""}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  t.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.k;
+    if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = ["mcc", "kappa_m", "recall", "q3_recall", "q3_0_recall", "delta"].includes(k) ? -1 : 1; }
+    renderCmp();
+  }));
+}
+function cmpControls() {
+  const opts = [["all", "Todos"], ["wdt", "WDT"], ["hai", "HAI 20.07"], ["hai2305", "HAI 23.05"], ["anomalies", "aNomalies"]];
+  const box = document.getElementById("flt");
+  box.innerHTML = opts.map(([k, t]) => `<button type="button" data-ds="${k}" aria-pressed="${state.ds === k}">${t}</button>`).join("");
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    state.ds = b.dataset.ds; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderCmp();
+    try { localStorage.setItem("cmp-ds", state.ds); } catch (e) {}
+  }));
+  const cb = document.getElementById("show-base");
+  cb.addEventListener("change", () => { state.base = cb.checked; renderCmp(); });
+}
+
+// ---------------------------------------------------------------- montagem
+function init() {
+  try { const s = localStorage.getItem("cmp-ds"); if (s) state.ds = s; } catch (e) {}
+  tables();
+  chartQ1(document.getElementById("c-q1-wdt"), "wdt", false);
+  const all = document.getElementById("c-q1-all");
+  for (const ds of ["wdt", "hai", "hai2305"]) { const b = document.createElement("div"); b.innerHTML = `<div class="panel-title">${DNAME[ds]}</div>`; chartQ1(b, ds, true); all.appendChild(b); }
+  legend("lg-h1c", VARS);
+  const h = document.getElementById("c-h1c");
+  for (const ds of ["wdt", "hai", "hai2305"]) { const b = document.createElement("div"); b.innerHTML = `<div class="panel-title">${DNAME[ds]}</div>`; chartH1c(b, ds); h.appendChild(b); }
+  legend("lg-edges", ["orig", "eddm"], `<span><svg width="18" height="10" aria-hidden="true"><line x1="0" x2="18" y1="5" y2="5" style="stroke:${col("none")}" stroke-width="2"/></svg>erro do modelo sem detector</span>`);
+  chartEdges("hai");
+  for (const ds of ["hai", "hai2305"]) document.getElementById("ed-" + ds).addEventListener("click", e => {
+    document.querySelectorAll("#ed-hai, #ed-hai2305").forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); chartEdges(ds); });
+  const p = document.getElementById("c-probe"); for (const ds of ["hai", "hai2305"]) chartProbe(p, ds);
+  legend("lg-delay", ["orig", "eddm", "none"]);
+  const d = document.getElementById("c-delay"); for (const ds of ["wdt", "hai"]) chartDelay(d, ds);
+  cmpControls(); renderCmp();
+  const links = [...document.querySelectorAll("nav.toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach((a, i) => a.classList.toggle("on", secs[i] === e.target)); }), { rootMargin: "-20% 0px -70% 0px" });
+  secs.forEach(s => s && io.observe(s));
+}
+init();
+</script>

@@ -74,14 +74,20 @@ def collect(cfg: dict) -> int:
 
 
 def main() -> int:
+    # Com a saída redirecionada para arquivo, o Windows usa cp1252 e o "κ" do progresso derruba o runner.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("command", nargs="?", default="run", choices=["run", "collect"])
     ap.add_argument("--config", type=Path, default=Path("configs/experiments.yaml"))
     ap.add_argument("--only", nargs="*", help="só estes experimentos (ex.: E1 E2)")
     ap.add_argument("--workers", type=int, help="sobrescreve 'workers' do config")
     ap.add_argument("--dry-run", action="store_true", help="só lista os jobs e a estimativa")
+    ap.add_argument("--jvm-args", help="sobrescreve 'jvm_args' do config (ex.: heap maior no HAI 23.05)")
     args = ap.parse_args()
     cfg = X.load_config(args.config)
+    if args.jvm_args:
+        cfg["jvm_args"] = args.jvm_args
     if args.command == "collect":
         return collect(cfg)
     return run(cfg, args.only, args.workers or cfg.get("workers", 4), args.dry_run)

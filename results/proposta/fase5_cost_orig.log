@@ -1,0 +1,5 @@
+14 jobs, 13 já concluídos, 1 a rodar; custo estimado 0h33 de CPU, ~0h33 com 1 workers
+   por experimento: {'F5_cost': 1}
+[1/1 08:43 ETA 0h00] hai orig s1: κ=0.9827 mcc=0.9827 [0h17]
+
+fim: 1 ok, 0 falhas, 0h18
